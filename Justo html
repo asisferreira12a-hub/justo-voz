@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head><meta charset="utf-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+<title>Justo Voz</title>
+<style>
+body{font-family:sans-serif;margin:16px;
+background:#f5f3ff;color:#222}
+button{padding:14px 18px;margin:6px 4px;
+border:0;border-radius:12px;font-size:17px;
+background:#6d28d9;color:#fff}
+button:disabled{background:#aaa}
+select,textarea{font-size:16px;padding:10px;
+width:100%;margin:6px 0;border-radius:10px}
+canvas{background:#fff;width:100%;
+border-radius:12px}
+#cifra{white-space:pre-wrap;
+font-family:monospace;background:#fff;
+padding:14px;border-radius:12px;
+font-size:17px;line-height:2}
+</style></head><body>
+<h1>🎤 Justo Voz</h1>
+<p>Cante, pare, e veja sua partitura.</p>
+<label>Clave</label>
+<select id="clave">
+<option value="sol">Clave de Sol</option>
+<option value="do">Clave de Dó</option>
+</select>
+<button id="gravar">● Gravar cantando</button>
+<button id="parar" disabled>■ Parar</button>
+<p id="status">Pronto pra cantar</p>
+<canvas id="pauta" width="900" height="260">
+</canvas>
+</body></html><h2>Cifra + Letra</h2>
+<textarea id="letra" rows="4"
+placeholder="Escreva a letra aqui, uma sílaba por nota se quiser"></textarea>
+<button id="btn-cifra">Colocar cifra na letra</button>
+<button id="btn-tocar">▶ Ouvir as notas</button>
+<div id="cifra"></div><script>
+var notas=[],gravando=false;
+var NOMES=["Dó","Dó#","Ré","Ré#","Mi","Fá",
+"Fá#","Sol","Sol#","Lá","Lá#","Si"];
+var CIF=["C","C#","D","D#","E","F",
+"F#","G","G#","A","A#","B"];
+function desenhar(){
+var cv=document.getElementById("pauta");
+var x=cv.getContext("2d");
+x.clearRect(0,0,900,260);
+x.strokeStyle="#333";x.lineWidth=2;
+for(var i=0;i<5;i++){
+x.beginPath();x.moveTo(20,70+i*30);
+x.lineTo(880,70+i*30);x.stroke()}
+x.fillStyle="#000";x.font="90px serif";
+x.fillText(document.getElementById("clave")
+.value=="sol"?"𝄞":"𝄡",25,175);
+notas.forEach(function(m,i){
+var px=130+i*55;
+var py=190-(m-60)*7.5;
+x.beginPath();
+x.ellipse(px,py,16,11,-.3,0,7);
+x.fill();
+x.fillRect(px+14,py-70,3,70);
+x.font="20px sans-serif";
+x.fillText(NOMES[m%12],px-14,245)});
+if(!notas.length){x.font="24px sans-serif";
+x.fillText("Suas notas vão aparecer aqui",
+180,140)}}
+document.getElementById("clave").onchange=desenhar;
+desenhar();
+</script><script>
+var AC,stream,ultima=0,conta=0;
+function freq(buf,sr){
+var melhor=-1,melhorCorr=0;
+for(var lag=20;lag<500;lag++){
+var corr=0;
+for(var i=0;i<buf.length-lag;i++)
+corr+=buf[i]*buf[i+lag];
+if(corr>melhorCorr){melhorCorr=corr;
+melhor=lag}}
+return melhor>0?sr/melhor:0}
+document.getElementById("gravar").onclick=
+async function(){
+try{
+stream=await navigator.mediaDevices
+.getUserMedia({audio:true});
+}catch(e){alert("Permite o microfone");
+return}
+AC=new(window.AudioContext||
+window.webkitAudioContext)();
+var src=AC.createMediaStreamSource(stream);
+var an=AC.createAnalyser();an.fftSize=2048;
+src.connect(an);gravando=true;notas=[];
+document.getElementById("gravar").disabled=true;
+document.getElementById("parar").disabled=false;
+document.getElementById("status")<script>
+document.getElementById("btn-cifra").onclick=
+function(){
+if(!notas.length){
+alert("Canta primeiro pra ter as notas");
+return}
+var palavras=(document.getElementById("letra")
+.value||"lá").trim().split(/\s+/);
+var linhaC="",linhaL="";
+notas.forEach(function(m,i){
+var p=palavras[i%palavras.length];
+var c=CIF[m%12];
+linhaC+=c+" ".repeat(
+Math.max(1,p.length-c.length+1));
+linhaL+=p+" "});
+document.getElementById("cifra").textContent=
+linhaC+"\n"+linhaL};
+document.getElementById("btn-tocar").onclick=
+function(){
+var ac=new(window.AudioContext||
+window.webkitAudioContext)();
+notas.forEach(function(m,i){
+var o=ac.createOscillator(),
+g=ac.createGain();
+o.frequency.value=
+440*Math.pow(2,(m-69)/12);
+g.gain.value=.18;o.connect(g);
+g.connect(ac.destination);
+var t=ac.currentTime+i*.45;
+o.start(t);o.stop(t+.4)})};
+</script>
