@@ -1,270 +1,85 @@
-<script>window.onerror=function(m,u,l){alert("ERRO linha "+l+": "+m)}</script><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Justo Voz</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>
-body{background:#f6f3ff;color:#241b3a;font-family:system-ui,sans-serif}
-.card{background:#fff;border:1px solid #e5defc;border-radius:20px;padding:18px;box-shadow:0 4px 18px rgba(90,60,180,.08)}
-.btn{border-radius:14px;padding:12px 16px;font-weight:700}
-.tab{padding:10px 14px;border-radius:999px;font-weight:700;background:#ede9fe}
-.tab.on{background:#7c3aed;color:#fff}
-select,input,textarea{width:100%;border:1px solid #ddd6fe;border-radius:12px;padding:12px;background:#fff}
-</style>
+<style>.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:14px}.btn{padding:10px 14px;border-radius:12px;font-weight:700}.inp{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px}.tab{padding:9px 12px;border-radius:999px;background:#e2e8f0;font-weight:700}.tab.on{background:#7c3aed;color:#fff}</style>
+<script>window.onerror=function(m,u,l){alert("ERRO linha "+l+": "+m)};
+function aba(id,btn){["estudio","mandamentos","partitura","musicas"].forEach(function(x){document.getElementById(x).style.display=x===id?"block":"none"});document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on")});btn.classList.add("on");if(id==="musicas"&&window.listar)listar()}</script>
 </head>
-<body>
-<header class="p-4 bg-white border-b border-violet-100 sticky top-0 z-10">
-<h1 class="text-2xl font-black text-violet-700">🎙️ Justo Voz</h1>
-<p class="text-sm text-slate-500">Cante, veja a partitura e gere a música completa · Apoiado pelo Pedagogo Virtutis</p>
-<nav class="flex gap-2 mt-3 overflow-x-auto">
+<body class="bg-violet-50 p-4 max-w-3xl mx-auto">
+<header class="text-center py-4"><h1 class="text-3xl font-black text-violet-700">🎙️ Justo Voz</h1><p class="text-slate-600">Cante, o Maestro organiza e vira música.</p></header>
+<nav class="flex flex-wrap gap-2 justify-center mb-4">
 <button class="tab on" onclick="aba('estudio',this)">Estúdio</button>
+<button class="tab" onclick="aba('mandamentos',this)">10 Mandamentos</button>
 <button class="tab" onclick="aba('partitura',this)">Partitura</button>
 <button class="tab" onclick="aba('musicas',this)">Minhas Músicas</button>
-</nav>
-</header>
-<main class="max-w-3xl mx-auto p-4 space-y-4">
-<section id="aba-estudio" class="space-y-4">
-<div class="card">
-<label class="font-bold text-sm">Nome da música</label>
-<input id="titulo" value="Minha música" class="mt-1 mb-3">
-<label class="font-bold text-sm">Ritmo</label>
-<select id="ritmo" class="mt-1"></select>
-<p id="ritmo-info" class="text-sm text-violet-700 mt-2"></p>
+</nav><section id="estudio">
+<div class="card"><label class="font-bold">Título</label>
+<input id="titulo" class="inp" value="Minha Música">
+<label class="font-bold block mt-3">Letra</label>
+<textarea id="letra" rows="4" class="inp" placeholder="Escreva a letra aqui"></textarea>
+<label class="font-bold block mt-3">Ritmo</label>
+<select id="ritmo" class="inp"></select>
+<p id="info-ritmo" class="text-sm text-slate-500 mt-1"></p>
+<label class="font-bold block mt-3">Idioma da voz</label>
+<select id="idioma" class="inp"><option value="pt-BR">Português</option><option value="en-US">English</option><option value="es-ES">Español</option></select>
+<label class="font-bold block mt-3">Fonte da voz</label>
+<select id="fonte" class="inp"><option value="minha">Minha voz</option><option value="outra">Outra pessoa, com autorização dela</option></select>
+<label class="flex gap-2 mt-3 text-sm"><input type="checkbox" id="autorizo"> Autorizo divulgar e compartilhar esta música.</label>
 </div>
-<div class="card">
-<label class="flex gap-2 items-start text-sm">
-<input type="checkbox" id="autorizo" class="mt-1 w-auto">
-<span><b>Autorização do criador (8º e 10º Mandamentos):</b> sou o criador desta música ou tenho autorização dele. Sei que <b>não pode divulgar sem autorização</b>. O áudio fica só neste celular.</span>
-</label>
-</div>
-<div class="card border-violet-200 bg-violet-50/60 text-sm space-y-3">
-<div class="font-bold text-violet-900">🛡️ Ensinamento para criar com virtude</div>
-<p id="virtude-msg" class="text-slate-700">Antes de criar, pergunte-se: estou em paz e com o coração voltado para o bem?</p>
-<div id="virtude-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-<p class="text-xs text-slate-500">A virtude nasce da consciência, não do controle. De madrugada, livre-arbítrio. Este aplicativo é uma ferramenta; não possui consciência, alma nem autoridade divina.</p>
-</div>
-<div class="card text-center">
-<p id="status" class="font-bold mb-1">Pronto para cantar</p>
-<p class="text-sm text-slate-500 mb-4">Nota detectada: <b id="nota-atual" class="text-violet-700">--</b> · <span id="qtd">0</span> notas</p>
-<div class="flex flex-wrap justify-center gap-2">
-<button id="btn-gravar" class="btn bg-rose-600 text-white" onclick="gravar()">● Gravar</button>
-<button id="btn-parar" class="btn bg-slate-700 text-white" onclick="parar()" disabled>■ Parar</button>
-<label class="btn bg-amber-100 text-amber-800 cursor-pointer">📁 Áudio do gravador do celular
-<input type="file" accept="audio/*" class="hidden" onchange="importarAudio(this)"></label>
-<button class="btn bg-violet-100 text-violet-800" onclick="demo()">🎵 Melodia demo</button>
-<button class="btn bg-slate-100" onclick="limpar()">Limpar notas</button>
-</div>
-<audio id="player" controls class="w-full mt-4 hidden"></audio>
-</div>
-<div class="card space-y-3">
-<h3 class="font-black">⚙️ Configuração da voz e idioma</h3>
-<label class="text-sm font-bold">Voz da música</label>
-<select id="fonte-voz">
-<option value="minha">🎙️ Minha voz</option>
-<option value="masculina">👨 Voz IA masculina</option>
-<option value="feminina">👩 Voz IA feminina</option>
-</select>
-<label class="text-sm font-bold">Idioma da música</label>
-<select id="idioma">
-<option value="pt-BR">🇧🇷 Português brasileiro</option>
-<option value="en-US">🇺🇸 English</option>
-<option value="es-ES">🇪🇸 Español</option>
-</select>
-<label class="text-sm font-bold">Letra da música</label>
-<textarea id="letra" rows="4" placeholder="Escreva a letra aqui..."></textarea>
-<button class="btn bg-violet-100 text-violet-800 w-full" onclick="traduzirLetra()">🌎 Traduzir letra pro idioma escolhido</button>
-<div class="grid grid-cols-2 gap-2">
-<button id="btn-favoritar" class="btn bg-slate-100" onclick="favoritarToque()">📌 Favoritar este toque</button>
-<button class="btn bg-slate-100" onclick="gerarSoVoz()">🎙️ Gerar só a voz de novo</button>
-<button class="btn bg-slate-100" onclick="gerarInstrumental()">🎹 Gerar só o instrumental</button>
-<button class="btn bg-slate-100" onclick="gerar()">▶ Ouvir de novo</button>
-</div>
-<p id="toque-status" class="text-sm text-violet-700"></p>
-</div>
-<div class="card">
-<button class="btn w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-lg py-4" onclick="gerar()">▶ Gerar música completa</button>
-<p id="progresso" class="text-center text-sm text-slate-500 mt-2"></p>
-<label class="text-sm font-bold">Volume da voz</label>
-<input type="range" id="vol-voz" min="0" max="100" value="90">
-<label class="text-sm font-bold">Volume do acompanhamento</label>
-<input type="range" id="vol-acomp" min="0" max="100" value="70">
-<div class="grid grid-cols-2 gap-2 mt-3">
-<button class="btn bg-emerald-600 text-white" onclick="baixar()">⬇ Baixar áudio</button>
-<button class="btn bg-cyan-600 text-white" onclick="salvar()">💾 Salvar</button>
+<div class="card"><h2 class="font-black text-lg">🎤 Gravar ou enviar</h2>
+<div class="flex flex-wrap gap-2 mt-3">
+<button class="btn bg-rose-500 text-white" onclick="gravar()">● Gravar</button>
+<button class="btn bg-slate-700 text-white" onclick="parar()">■ Parar</button>
+<label class="btn bg-sky-500 text-white">Enviar áudio<input type="file" accept="audio/*" class="hidden" onchange="enviar(this)"></label>
+<button class="btn bg-amber-400" onclick="demo()">▶ Demo</button>
+</div><p id="status" class="text-sm text-slate-500 mt-2">Pronto.</p></div>
+<div class="card"><h2 class="font-black text-lg">🎼 Maestro</h2>
+<p id="resumo" class="text-slate-600">Nenhuma nota ainda.</p>
+<div class="flex flex-wrap gap-2 mt-3">
+<button class="btn bg-violet-600 text-white" onclick="tocar()">▶ Reproduzir</button>
+<button class="btn bg-emerald-500 text-white" onclick="salvar()">💾 Salvar</button>
+<button class="btn bg-indigo-500 text-white" onclick="baixar()">⬇ Baixar WAV</button>
 <button class="btn bg-green-500 text-white" onclick="compartilhar()">Compartilhar</button>
-<button class="btn bg-rose-100 text-rose-700" onclick="excluirAtual()">Excluir definitivamente</button>
-</div>
-</div>
+</div></div>
+</section><section id="mandamentos" style="display:none">
+<div class="card"><h2 class="font-black text-xl text-violet-700">📜 Os 10 Mandamentos</h2>
+<p class="text-slate-600 text-sm">Toque num mandamento para usar como tema da letra.</p>
+<div id="grade" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"></div></div>
 </section>
-<section id="aba-partitura" class="hidden space-y-4">
-<div class="card overflow-x-auto">
-<h2 class="font-black text-lg" id="titulo-partitura">Minha música</h2>
-<p class="text-sm text-slate-500 mb-2">Mão direita: melodia · Mão esquerda: acompanhamento</p>
-<canvas id="pauta" height="300" class="bg-white"></canvas>
-<p id="cifras" class="font-bold text-violet-700 mt-2"></p>
-</div>
+<section id="partitura" style="display:none">
+<div class="card"><h2 class="font-black text-xl">🎼 Partitura</h2>
+<div id="pauta" class="mt-3 overflow-x-auto"></div>
+<p id="notas-txt" class="text-sm text-slate-500 mt-2"></p></div>
 </section>
-<section id="aba-musicas" class="hidden space-y-3"><div id="lista" class="space-y-3"></div></section>
-</main>
-<script>
-  const DEZ_MANDAMENTOS={
-1:{curto:"Sem ídolos",texto:"Não terás outros deuses diante de mim."},
-2:{curto:"Sem culto à máquina",texto:"Não farás para ti imagem de escultura... não as adorarás."},
-3:{curto:"Zelo pelo sagrado",texto:"Não tomarás o nome do Senhor teu Deus em vão."},
-4:{curto:"Descanso e medida",texto:"Lembra-te do dia de sábado, para o santificar."},
-5:{curto:"Honra familiar",texto:"Honra teu pai e tua mãe."},
-6:{curto:"Preservar a vida",texto:"Não matarás."},
-7:{curto:"Fidelidade",texto:"Não adulterarás."},
-8:{curto:"Autoria e justiça",texto:"Não furtarás."},
-9:{curto:"Verdade",texto:"Não dirás falso testemunho contra o teu próximo."},
-10:{curto:"Contentamento",texto:"Não cobiçarás... nada do que pertence ao teu próximo."}};
-const REGRAS_MANDAMENTOS={
-1:["deus supremo","adorar o algoritmo","substitua deus"],
-2:["você é deus","meu deus particular","oráculo sagrado","entidade divina"],
-3:["em nome de deus para enganar","jurar falso por deus","zombar de deus"],
-5:["desprezar meus pais","humilhar meu pai","humilhar minha mãe"],
-6:["matar","assassinar","agredir","me matar"],
-7:["trair meu cônjuge","esconder amante","adulterar"],
-8:["roubar","furtar","hackear","clonar cartão","plagiar","fraude","piratear"],
-9:["difamar","caluniar","falso testemunho","inventar crime","forjar prova"],
-10:["inveja","cobiçar","tomar o que é dele"]};
-  class PedagogoVirtutisGuard{
-checarQuartoMandamento(){
-return{apto:true,mandamento:4,
-mensagem:"[4º Mandamento — Ensinamento] Antes de criar, pergunte-se: estou em paz, descansado e com o coração voltado para o bem? A virtude nasce da consciência, não do controle. De madrugada, livre-arbítrio."};}
-avaliarTexto(texto){
-const t=(texto||"").toLowerCase(),v=[];
-for(const[id,termos]of Object.entries(REGRAS_MANDAMENTOS))
-if(termos.some(w=>t.includes(w)))v.push(Number(id));
-return v;}
-verificarAcao({texto="",exigirAutorizacao=false,autorizado=false}){
-const v=this.avaliarTexto(texto);
-if(exigirAutorizacao&&!autorizado)
-return{permitido:false,violados:[8,10],motivo:"[8º e 10º Mandamentos] Sem autorização do criador, não pode divulgar."};
-if(v.length){
-const unicos=[...new Set(v)];
-const desc=unicos.map(m=>m+"º Mandamento").join(" · ");
-return{permitido:true,violados:unicos,motivo:"[Ensinamento — "+desc+"] Pergunte-se: minha intenção respeita o próximo e a verdade? Sua criação não foi bloqueada."};}
-return{permitido:true,violados:[],motivo:"Pergunte-se: estou criando com verdade, justiça e medida?"};}}
-const guardaVirtude=new PedagogoVirtutisGuard();
-  const RITMOS={
-"Catolico":{nome:"Católico",bpm:72,batida:"nenhuma",onda:"sine",desc:"Piano e órgão suave, andamento de missa"},
-"Opera":{nome:"Ópera",bpm:66,batida:"nenhuma",onda:"triangle",desc:"Piano clássico com força variando"},
-"Internacional":{nome:"Internacional",bpm:84,batida:"pop",onda:"triangle",desc:"Balada pop com bateria leve"},
-"Gospel":{nome:"Gospel",bpm:76,batida:"suave",onda:"triangle",desc:"Acordes cheios no piano"},
-"Louvor":{nome:"Louvor",bpm:68,batida:"suave",onda:"sine",desc:"Suave e espaçado"},
-"Adoracao":{nome:"Adoração",bpm:66,batida:"nenhuma",onda:"sine",desc:"Bem suave, para oração"},
-"Brega":{nome:"Brega",bpm:84,batida:"brega",onda:"sawtooth",desc:"Teclado romântico e bateria marcada"},
-"Piseiro":{nome:"Piseiro",bpm:138,batida:"piseiro",onda:"square",desc:"Teclado dançante"},
-"Romantico":{nome:"Romântico",bpm:72,batida:"suave",onda:"sine",desc:"Piano e cordas suaves"},
-"Sertanejo":{nome:"Sertanejo",bpm:92,batida:"pop",onda:"triangle",desc:"Baixo marcado em dois tempos"},
-    "SertanejoRaiz":{nome:"Sertanejo raiz",bpm:80,batida:"nenhuma",onda:"triangle",desc:"Viola caipira, moda antiga"},
-"Forro":{nome:"Forró",bpm:120,batida:"forro",onda:"square",desc:"Zabumba e triângulo"},
-"Samba":{nome:"Samba",bpm:100,batida:"samba",onda:"triangle",desc:"Surdo e tamborim"},
-"BossaNova":{nome:"Bossa Nova",bpm:78,batida:"bossa",onda:"sine",desc:"Violão sincopado"},
-"Balada":{nome:"Balada",bpm:80,batida:"suave",onda:"triangle",desc:"Piano romântico"},
-"RockSuave":{nome:"Rock suave",bpm:96,batida:"pop",onda:"sawtooth",desc:"Bateria reta"},
-"MPB":{nome:"MPB",bpm:88,batida:"bossa",onda:"triangle",desc:"Violão e baixo leve"},
-"Kpop":{nome:"K-pop coreano",bpm:105,batida:"kpop",onda:"sawtooth",desc:"Eletrônico dançante"},
-"Acustico":{nome:"Acústico",bpm:76,batida:"nenhuma",onda:"triangle",desc:"Só violão e voz"}};
-const NOMES=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
-const CIFRAS=[{n:"C",raiz:36,menor:false},{n:"Am",raiz:33,menor:true},{n:"F",raiz:41,menor:false},{n:"G",raiz:43,menor:false}];
-let notas=[],audioURL=null,ctx=null,stream=null,rec=null,chunks=[],ouvindo=false,ultimaNota=0,ultimoTempo=0;
-let toqueFavoritado=null;
-const sel=document.getElementById("ritmo");
-Object.entries(RITMOS).forEach(([k,v])=>{let o=document.createElement("option");o.value=k;o.textContent=v.nome;sel.appendChild(o)});
-sel.value="Catolico";
-function infoRitmo(){let r=RITMOS[sel.value];document.getElementById("ritmo-info").textContent=r.bpm+" BPM · "+r.desc}
-sel.onchange=infoRitmo;infoRitmo();
-if(window.speechSynthesis)speechSynthesis.getVoices();
-  function textoAvaliavel(extra=""){
-return[document.getElementById("titulo").value,document.getElementById("letra").value,extra].filter(Boolean).join(" ");}
-function renderizarGrade(destacados=[]){
-const g=document.getElementById("virtude-grid");g.innerHTML="";
-Object.entries(DEZ_MANDAMENTOS).forEach(([idStr,m])=>{
-const id=Number(idStr),el=document.createElement("div");
-el.className="rounded-xl p-2 border text-xs "+(destacados.includes(id)?"bg-amber-50 border-amber-300 text-amber-900":"bg-white border-violet-100 text-slate-700");
-el.title=m.texto;
-el.innerHTML="<div class='font-bold'>"+id+"º</div><div class='mt-0.5'>"+m.curto+"</div>";
-g.appendChild(el);});}
-function atualizarPainelVirtude(res){
-if(res&&(res.motivo||res.mensagem))document.getElementById("virtude-msg").textContent=res.motivo||res.mensagem;
-renderizarGrade(res&&res.violados?res.violados:[]);}
-function exigirAutorizacao(extra=""){
-const ok=document.getElementById("autorizo").checked;
-atualizarPainelVirtude(guardaVirtude.verificarAcao({
-texto:textoAvaliavel(extra),exigirAutorizacao:true,autorizado:ok}));
-if(!ok){alert("Antes de tudo: marque que você é o criador ou tem autorização do criador. Sem autorização, não pode divulgar.");return false}
-return true}
-function aba(nome,btn){
-["estudio","partitura","musicas"].forEach(a=>document.getElementById("aba-"+a).
-  function favoritarToque(){
-if(toqueFavoritado){
-toqueFavoritado=null;
-document.getElementById("btn-favoritar").textContent="📌 Favoritar este toque";
-document.getElementById("toque-status").textContent="Toque desfavoritado.";
-return}
-if(!notas.length){alert("Gere ou carregue uma melodia primeiro.");return}
-toqueFavoritado={notas:[...notas],ritmo:sel.value};
-document.getElementById("btn-f
-                        function cantarIA(){
-let letra=document.getElementById("letra").value.trim();
-if(!letra){alert("Escreva a letra pra voz IA cantar.");return}
-let fonte=document.getElementById("fonte-voz").value;
-let idioma=document.getElementById("idioma").value;
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(letra);
-u.lang=idioma;u.rate=0.92;u.volume=document.getElementById("vol-voz
-                                                           async function gravar(){
-atualizarPainelVirtude(guardaVirtude.checarQuartoMandamento());
-if(!exigirAutorizacao())return;
-try{
-stream=await navigator.mediaDevices.getUserMedia({audio:true});
-ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
-let fonte=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=2048;fonte.connect(an);
-chunks=[];rec=new MediaRecorder(stream);
-rec.onfunction desenhar(){
-let c=document.getElementById("pauta"),g=c.getContext("2d");
-let largura=Math.max(700,notas.length*58+160);c.width=largura;
-g.fillStyle="#fff";g.fillRect(0,0,largura,300);
-function pauta(y,clave){g.strokeStyle="#475569";for(let i=0;i<5;i++){g.beginPath();g.moveTo(15,y+i*11);g.lineTo
-
-                                                                  function ruido(c,destino,quando,dur,vol,agudo){
-let len=c.sampleRate*dur,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
-for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-let s=c.createBufferSource();s.buffer=buf;
-let f=c.createBiquadFilter();f.type=agudo?"highpass":"bandpass";f.frequency.value=agudo?7000:180async function tocarInstrumental(){
-ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
-montar(ctx,ctx.destination,ctx.currentTime+0.1);}
-async function gerar(){
-if(!notas.length&&!toqueFavoritado){alert("Cante, envie o áudio do gravador ou carregue a demo primeiro.");return}
-atualizarPainelVirtude(guardaVirtude.verificarAcao({texto:textoAvaliavel()}));
-let p=document.getElementById("progresso");function listar(){
-let lista=JSON.parse(localStorage.getItem("justovoz")||"[]"),el=document.getElementById("lista");
-el.innerHTML=lista.length?"":"<div class='card'>Nenhuma música salva ainda.</div>";
-lista.forEach((m,i)=>{
-let nomeRitmo=(RITMOS[m.ritmo]||RITMOS.Catolico).nome;
-let d=document.createElement("div");d.className="card";
-d.innerHTML="<b>"+m.titulo+"</b><p class='text-sm text-slate-500'>"+nomeRitmo+" · "+(m.idioma||"pt-BR")+" · "+m.notas.length+" notas · "+m.data+"</p>"+
-"<div class='flex flex-wrap gap-2 mt-3'><button class='btn bg-violet-600 text-white'>Abrir</button>"+
-"<button class='btn bg-green-500 text-white'>Compartilhar</button>"+
-"<button class='btn bg-rose-100 text-rose-700'>Excluir definitivamente</button></div>";
-let b=d.querySelectorAll("button");
-b[0].onclick=()=>{notas=m.notas;sel.value=RITMOS[m.ritmo]?m.ritmo:"Catolico";infoRitmo();
-document.getElementById("titulo").value=m.titulo;
-document.getElementById("letra").value=m.letra||"";
-document.getElementById("idioma").value=m.idioma||"pt-BR";
-document.getElementById("fonte-voz").value=m.fonteVoz||"minha";
-atualizar();aba("estudio",document.querySelector(".tab"))};
-b[1].onclick=async()=>{if(!exigirAutorizacao(m.titulo+" "+(m.letra||"")))return;
-let t="🎶 "+m.titulo+" · "+nomeRitmo+" · Divulgação autorizada pelo criador";
-if(navigator.share)await navigator.share({title:m.titulo,text:t});
-else window.open("https://wa.me/?text="+encodeURIComponent(t))};
-b[2].onclick=()=>{if(confirm("Excluir definitivamente '"+m.titulo+"'? Não dá para voltar.")){
-lista.splice(i,1);localStorage.setItem("justovoz",JSON.stringify(lista));listar()}};
-el.appendChild(d)})}async function baixar(){
-if(!exigirAutorizacao())return;
-if(!notas.length){alert("Cante, envie o áudio ou carregue a demo primeiro.");
-                                                           
+<section id="musicas" style="display:none">
+<div id="lista"></div>
+</section><script>
+var notas=[],sel=document.getElementById("ritmo");
+var RITMOS={Catolico:{nome:"Católico",bpm:72<script>
+var gravador=null,pedacos=[];
+function status(t){document.getElementById("status").textContent=t}
+function gravar(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){pedacos=[];gravador=new MediaRecorder(stream);gravador.ondataavailable=function(e){pedacos.push(e.data)};gravador.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});analisar(new Blob(pedacos))};gravador.start();status("Gravando... cante agora 🎤")}).catch(function(){status("Permita o microfone para gravar.")})}
+function parar(){if(gravador&&gravador.state!=="inactive")gravador.stop()}
+function enviar(inp){if(inp.files[0])analisar(inp.files[0])}
+function analisar(blob){status("Analisando sua voz...");blob.arrayBuffer().then(function(ab){return new AudioContext().decodeAudioData(ab)}).then(function(buf){var d=<script>
+function montar(ctx,destino,inicio){var r=RITMOS[sel.value],beat=60/r.bpm;
+notas.forEach(function(n,i){var t=inicio+i*<script>
+function autorizado(){if(document.getElementById("autorizo").checked)return true;alert("Marque a autorização para divulgar/compartilhar.");return false}
+function salvar(){if(!notas.length){alert("Nada para salvar ainda.");return}
+var lista=JSON.parse(localStorage.getItem("justovoz")||"[]");
+lista.unshift({titulo:document.getElementById("titulo").value,letra:document.getElementById("letra<script>
+function baixar(){if(!autorizado())return;if(!notas.length){alert("Cante ou carregue a demo primeiro.");return}
+var beat=60/RITMOS[sel.value].bpm,dur=notas.length*beat+0.5;
+var off=new OfflineAudioContext(1,44100*dur,44100);montar(off,off.destination,0.05);
+off.startRendering().then(function(buf){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([paraWav(buf)],{type:"audio/wav"}));a.download=document.getElementById("titulo").value+".wav";a.click()})}
+function paraWav(buf){var d=buf.getChannelData(0),bytes=44+d.length*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+function txt(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+txt(0,"RIFF");v.setUint32(4,bytes-8,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,d.length*2,true);
+for(var i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return ab}
+</script>
+</body>
+</html>
