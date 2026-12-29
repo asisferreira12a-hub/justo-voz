@@ -83,3 +83,59 @@ for(var i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767
 </script>
 </body>
 </html>
+<script>
+var notas=[];
+var sel=document.getElementById("ritmo");
+var RITMOS={
+Catolico:{nome:"Católico",bpm:72,onda:"sine",baixo:[48,55,53,55]},
+Sertanejo:{nome:"Sertanejo",bpm:92,onda:"triangle",baixo:[43,50,48,50]},
+Forro:{nome:"Forró",bpm:120,onda:"square",baixo:[45,52,50,52]},
+Gospel:{nome:"Gospel",bpm:80,onda:"sine",baixo:[41,48,45,48]}};
+</script><script>
+sel.innerHTML="";
+Object.keys(RITMOS).forEach(function(k){
+var o=document.createElement("option");
+o.value=k;o.textContent=RITMOS[k].nome;
+sel.appendChild(o)});
+function infoRitmo(){
+var r=RITMOS[sel.value];
+document.getElementById("info-ritmo")
+.textContent=r.nome+" · "+r.bpm+" BPM"}
+sel.onchange=infoRitmo;infoRitmo();
+</script><script>
+var MAND=[
+"Amar a Deus sobre todas as coisas",
+"Não tomar Seu santo nome em vão",
+"Guardar domingos e festas",
+"Honrar pai e mãe","Não matar",
+"Não pecar contra a castidade",
+"Não furtar",
+"Não levantar falso testemunho",
+"Não desejar a mulher do próximo",
+"Não cobiçar as coisas alheias"];
+</script><script>
+var grade=document.getElementById("grade");
+grade.innerHTML="";
+MAND.forEach(function(m,i){
+var b=document.createElement("button");
+b.className="btn bg-violet-100 text-left";
+b.textContent=(i+1)+". "+m;
+b.onclick=function(){
+document.getElementById("titulo").value=
+"Mandamento "+(i+1);
+document.getElementById("letra").value=m;
+aba("estudio",document.querySelector(".tab"))};
+grade.appendChild(b)});
+</script><script>
+var NOMES=["Dó","Dó#","Ré","Ré#","Mi","Fá",
+"Fá#","Sol","Sol#","Lá","Lá#","Si"];
+function nomeNota(m){
+return NOMES[m%12]+(Math.floor(m/12)-1)}
+function atualizar(){
+document.getElementById("resumo").textContent=
+notas.length?notas.length+" notas. Ritmo: "+
+RITMOS[sel.value].nome:"Nenhuma nota ainda.";
+document.getElementById("notas-txt").textContent=
+notas.map(nomeNota).join(" · ");
+desenharPauta()}
+</script>
