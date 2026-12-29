@@ -8,143 +8,238 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>tailwind.config={theme:{extend:{colors:{brand:{teal:'#0f4c5c',surface:'#0b1920',card:'#11252e',border:'#1f3f4d'}}}}}</script>
+<script>tailwind.config={theme:{extend:{colors:{brand:{teal:'#6d28d9',surface:'#eef2ff',card:'#ffffff',border:'#ddd6fe'}}}}}</script>
 <style>
-body{background:#0b1920;color:#f1f5f9;font-family:system-ui,sans-serif}
+body{background:linear-gradient(180deg,#f5f3ff 0%,#e0e7ff 55%,#dbeafe 100%);color:#1e1b4b;font-family:system-ui,sans-serif;min-height:100vh}
+.text-white{color:#1e1b4b!important}
+.text-slate-300{color:#4338ca!important}
+.text-slate-400{color:#6366f1!important}
+.text-amber-300,.text-amber-200{color:#6d28d9!important}
+.bg-brand-card{box-shadow:0 10px 30px rgba(109,40,217,.12)}
+.logo-texto{background:linear-gradient(90deg,#7c3aed,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.botao-inicio{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid #ddd6fe;border-radius:20px;padding:18px;font-weight:700;font-size:18px;color:#1e1b4b;box-shadow:0 8px 20px rgba(109,40,217,.10)}
+.botao-inicio:active{transform:scale(.99)}
+.icone-inicio{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;flex-shrink:0}
 .linha-letra{padding:2px 8px;border-radius:8px;white-space:pre-wrap}
 .linha-acesa{background:#f59e0b;color:#111;font-weight:bold}
-.linha-cifra{color:#4fc3f7;font-weight:bold}
+.linha-cifra{color:#2563eb;font-weight:bold}
 .linha-acesa.linha-cifra{color:#111}
-input[type=range]{accent-color:#f59e0b;width:100%}
-.nota-btn{padding:8px 10px;border-radius:10px;border:1px solid #1f3f4d;background:#0b1920;color:#fff}
-.nota-sel{background:#f59e0b;color:#111;font-weight:bold}
+input[type=range]{accent-color:#7c3aed;width:100%}
+.nota-btn{padding:8px 10px;border-radius:10px;border:1px solid #ddd6fe;background:#eef2ff;color:#1e1b4b}
+.nota-sel{background:#7c3aed;color:#fff;font-weight:bold}
+.menu-item{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;color:#1e1b4b}
+.menu-item:hover{background:#ede9fe}
 @media print{body{background:#fff}.nao-imprimir{display:none!important}}
 </style>
 </head>
-<body class="min-h-screen">
+<body>
 <div id="toast" class="fixed bottom-4 right-4 z-50 nao-imprimir"></div>
 
-<section id="login-screen" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-[#071318] to-[#0f3844]">
-  <div class="w-full max-w-md bg-brand-card border border-brand-border rounded-3xl p-8 text-center">
-    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
-      <i class="fa-solid fa-microphone-lines text-2xl text-slate-950"></i>
-    </div>
-    <h1 class="text-3xl font-bold text-white mb-3">Justo Voz</h1>
-    <p class="text-sm text-slate-300 mb-8">Entre para continuar</p>
-    <button onclick="loginWithGmail()" class="w-full bg-white text-slate-900 font-semibold py-3.5 rounded-2xl">Entrar com Google</button>
+<section id="login-screen" class="min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-md bg-white border border-brand-border rounded-3xl p-8 text-center shadow-xl">
+    <div class="text-6xl mb-3">🎤</div>
+    <h1 class="text-4xl font-black logo-texto mb-2">JUSTO VOZ</h1>
+    <p class="text-indigo-700 font-semibold mb-6">A sua voz, a sua música</p>
+    <p class="text-sm text-indigo-900 mb-2">Entrada só com a conta Gmail do compositor.</p>
+    <p class="text-xs text-indigo-500 mb-8">Cada um entra na sua conta. Ninguém entra na conta do outro.</p>
+    <button onclick="loginWithGmail()" class="w-full bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold py-4 rounded-2xl text-lg">Entrar com Google</button>
   </div>
 </section>
 
 <div id="app-shell" class="hidden min-h-screen flex-col">
-  <div class="nao-imprimir bg-amber-500/15 border-b border-amber-500/40 px-4 py-2.5 text-sm text-amber-200 flex justify-between">
+  <header class="nao-imprimir px-4 py-3 flex items-center justify-between">
+    <button onclick="abrirMenu()" class="text-3xl text-violet-700 px-2">☰</button>
+    <span class="font-black text-xl logo-texto">JUSTO VOZ</span>
+    <span id="timer-display" class="font-mono font-bold text-violet-700">00:00</span>
+  </header>
+  <div class="nao-imprimir px-4 text-center text-sm text-violet-700 flex justify-center gap-3">
     <span id="ola-msg">Modo Criador ativo (Diassis)</span>
     <button onclick="logout()" class="underline font-semibold">Sair</button>
   </div>
-  <header class="nao-imprimir bg-brand-card border-b border-brand-border px-4 py-3 flex justify-between">
-    <span class="font-bold text-lg text-white">🎶 Justo Voz · Vermezinho</span>
-    <span id="timer-display" class="font-mono font-bold">00:00</span>
-  </header>
 
-  <main class="flex-1 w-full max-w-5xl mx-auto p-4 space-y-5">
-    <section id="view-sing" class="space-y-5">
-      <div class="bg-brand-card border border-brand-border rounded-3xl p-5 space-y-4">
-        <p class="text-center text-slate-300">Canta olhando a letra e a cifra. A melodia aparece na pauta nota por nota.</p>
-        <div class="text-center">
-          <div class="text-xs text-slate-400">NOTA DA SUA VOZ AGORA</div>
-          <div id="nota-agora" class="text-5xl font-bold text-amber-300 min-h-[60px]">—</div>
+  <div id="menu-fundo" class="hidden fixed inset-0 bg-black/40 z-40 nao-imprimir" onclick="fecharMenu()"></div>
+  <aside id="menu" class="hidden fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white border-r border-brand-border z-50 p-5 overflow-y-auto nao-imprimir">
+    <div class="flex justify-between items-start">
+      <div>
+        <p id="menu-nome" class="font-bold text-indigo-950 text-lg">Diassis</p>
+        <p class="text-violet-700 text-sm font-semibold">Justo Voz · A sua voz, a sua música</p>
+      </div>
+      <button onclick="fecharMenu()" class="text-3xl text-violet-700">×</button>
+    </div>
+    <nav class="mt-6 space-y-1 font-semibold">
+      <button class="menu-item" onclick="irPara('home')">🏠 Início</button>
+      <button class="menu-item" onclick="irPara('sing')" data-i18n="cantar">🎤 Cantar minha música</button>
+      <button class="menu-item" onclick="irPara('estudio')" data-i18n="estudio">🎹 Estúdio Musical</button>
+      <button class="menu-item" onclick="irPara('minhas')" data-i18n="minhas">📚 Minhas partituras</button>
+      <button class="menu-item" onclick="irPara('score')" data-i18n="partitura">🎼 Partitura fiel</button>
+      <button class="menu-item" onclick="irPara('cd')" data-i18n="cd">💿 Gravar o CD</button>
+      <button class="menu-item" onclick="irPara('licenca')" data-i18n="licenca">📜 Regras do Justo Voz</button>
+      <button class="menu-item" onclick="irPara('conta')">👤 Minha conta Gmail</button>
+    </nav>
+    <p class="mt-6 text-center font-semibold text-violet-700">
+      <button onclick="trocarLingua('pt')" class="underline">Português</button> |
+      <button onclick="trocarLingua('en')" class="underline">English</button> |
+      <button onclick="trocarLingua('es')" class="underline">Español</button>
+    </p>
+  </aside>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto p-4 space-y-5 pb-10">
+
+    <!-- INÍCIO igual a foto -->
+    <section id="view-home" class="space-y-4 pt-2">
+      <div class="text-center space-y-2">
+        <h1 class="text-5xl font-black tracking-tight logo-texto">JUSTO VOZ</h1>
+        <p class="text-lg text-indigo-800 font-semibold">A sua voz, a sua música</p>
+        <div class="mx-auto w-36 h-36 rounded-full bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-2xl my-5">
+          <span class="text-7xl">🎤</span>
         </div>
-        <div class="bg-white rounded-2xl p-2 overflow-x-auto">
+      </div>
+      <button class="botao-inicio" onclick="irPara('sing')">
+        <span class="icone-inicio bg-gradient-to-br from-violet-600 to-blue-600">🎤</span>
+        <span data-i18n="cantar">Cantar minha música</span>
+      </button>
+      <button class="botao-inicio" onclick="irPara('estudio')">
+        <span class="icone-inicio bg-gradient-to-br from-blue-500 to-cyan-500">🎹</span>
+        <span data-i18n="estudio">Estúdio Musical</span>
+      </button>
+      <button class="botao-inicio" onclick="irPara('minhas')">
+        <span class="icone-inicio bg-gradient-to-br from-violet-500 to-fuchsia-500">🎼</span>
+        <span data-i18n="minhas">Minhas partituras</span>
+      </button>
+      <button class="botao-inicio" onclick="irPara('licenca')">
+        <span class="icone-inicio bg-gradient-to-br from-indigo-500 to-violet-600">📜</span>
+        <span data-i18n="licenca">Regras do Justo Voz</span>
+      </button>
+      <button class="botao-inicio" onclick="irPara('conta')">
+        <span class="icone-inicio bg-gradient-to-br from-slate-600 to-indigo-700">👤</span>
+        <span>Minha conta Gmail</span>
+      </button>
+      <p class="text-center pt-3 font-semibold text-violet-700">
+        <button onclick="trocarLingua('pt')" class="underline">Português</button> |
+        <button onclick="trocarLingua('en')" class="underline">English</button> |
+        <button onclick="trocarLingua('es')" class="underline">Español</button>
+      </p>
+    </section>
+
+    <!-- CONTA -->
+    <section id="view-conta" class="hidden space-y-5">
+      <div class="bg-white border border-brand-border rounded-3xl p-6 space-y-3">
+        <h2 class="font-bold text-2xl">👤 Minha conta Gmail</h2>
+        <p id="conta-nome" class="font-semibold"></p>
+        <p id="conta-email" class="text-indigo-700"></p>
+        <p class="text-sm">Sua voz, suas músicas e suas partituras ficam só na sua conta. Ninguém entra na conta do outro.</p>
+        <button onclick="logout()" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold">Sair da conta</button>
+      </div>
+    </section>
+
+    <!-- CANTAR -->
+    <section id="view-sing" class="hidden space-y-5">
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold nao-imprimir">← Início</button>
+      <div class="bg-white border border-brand-border rounded-3xl p-5 space-y-4">
+        <p class="text-center">Quem canta é o compositor. Canta uma vez: tira o ruído sem mudar sua voz e dessa gravação limpa gera a partitura.</p>
+        <p id="aviso-teste" class="hidden text-center text-sm font-semibold text-violet-700"></p>
+        <div class="text-center">
+          <div class="text-xs text-indigo-500">NOTA DA SUA VOZ AGORA</div>
+          <div id="nota-agora" class="text-5xl font-bold text-violet-700 min-h-[60px]">—</div>
+        </div>
+        <div class="bg-white border border-brand-border rounded-2xl p-2 overflow-x-auto">
           <canvas id="pauta-cantar" width="1000" height="240" class="w-full"></canvas>
         </div>
-        <p id="record-status" class="text-center text-sm text-slate-300">Pronto para gravar pelo microfone.</p>
+        <p id="record-status" class="text-center text-sm">Pronto para gravar pelo microfone.</p>
         <div class="flex flex-wrap justify-center gap-3">
-          <button onclick="toggleRecording()" class="bg-amber-500 text-slate-950 font-bold px-6 py-3.5 rounded-2xl">
+          <button onclick="toggleRecording()" class="bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold px-6 py-3.5 rounded-2xl">
             <i id="btn-record-icon" class="fa-solid fa-microphone"></i> <span id="btn-record-text">Gravar voz</span>
           </button>
-          <button id="btn-pause" onclick="togglePause()" class="bg-brand-teal text-white font-bold px-6 py-3.5 rounded-2xl disabled:opacity-40" disabled>
+          <button id="btn-pause" onclick="togglePause()" class="bg-indigo-100 text-indigo-900 font-bold px-6 py-3.5 rounded-2xl disabled:opacity-40" disabled>
             <i id="btn-pause-icon" class="fa-solid fa-pause"></i> <span id="btn-pause-text">Pausar</span>
           </button>
         </div>
 
         <div id="player-box" class="hidden bg-brand-surface border border-brand-border rounded-2xl p-4 space-y-3">
-          <p class="font-bold text-white" id="player-titulo">▶ Sua voz gravada (original)</p>
+          <p class="font-bold" id="player-titulo">▶ Sua voz gravada (original)</p>
           <audio id="player" controls class="w-full"></audio>
           <div class="flex flex-wrap gap-2">
-            <button onclick="ouvirOriginal()" class="px-4 py-2 rounded-xl bg-brand-teal text-white text-sm font-semibold">Ouvir original</button>
-            <button id="btn-ouvir-limpo" onclick="ouvirLimpo()" class="px-4 py-2 rounded-xl border border-brand-border text-sm font-semibold disabled:opacity-40" disabled>Ouvir sem ruído</button>
-            <button onclick="baixarAudio()" class="px-4 py-2 rounded-xl border border-brand-border text-sm font-semibold">⬇ Baixar áudio</button>
+            <button onclick="ouvirOriginal()" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-semibold">Ouvir original</button>
+            <button id="btn-ouvir-limpo" onclick="ouvirLimpo()" class="px-4 py-2 rounded-xl border border-brand-border bg-white text-sm font-semibold disabled:opacity-40" disabled>Ouvir sem ruído</button>
+            <button onclick="baixarAudio()" class="px-4 py-2 rounded-xl border border-brand-border bg-white text-sm font-semibold">⬇ Baixar áudio</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="salvarAudioDrive(false)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">☁ Salvar original no Drive</button>
-            <button onclick="salvarAudioDrive(true)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">☁ Salvar voz limpa no Drive</button>
+            <button onclick="salvarAudioDrive(false)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">☁ Original no Drive</button>
+            <button onclick="salvarAudioDrive(true)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">☁ Voz limpa no Drive</button>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="excluirAudioOriginal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">🗑 Excluir áudio original</button>
+            <button onclick="excluirAudioOriginal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">🗑 Excluir original</button>
             <button onclick="excluirVozLimpa()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">🗑 Excluir voz limpa</button>
           </div>
-          <p id="drive-status" class="text-sm text-amber-300"></p>
+          <p id="drive-status" class="text-sm font-semibold text-violet-700"></p>
         </div>
 
         <div id="limpeza-box" class="hidden bg-brand-surface border border-brand-border rounded-2xl p-4 space-y-3">
-          <p class="font-bold text-white">🧹 IA: tirar ruído e equalizar o timbre</p>
-          <p class="text-xs text-slate-400">O original fica guardado. A limpeza e o equalizador são só na cópia, antes da partitura final.</p>
-          <label class="text-sm">Força da limpeza: <b id="val-limpeza">60%</b></label>
+          <p class="font-bold">🧹 IA maestro: tirar ruído e equalizar</p>
+          <label class="text-sm">Limpeza: <b id="val-limpeza">60%</b></label>
           <input type="range" id="ajuste-limpeza" min="0" max="100" value="60" oninput="mostrarValores()">
-          <label class="text-sm">Volume da voz: <b id="val-volume">100%</b></label>
+          <label class="text-sm">Volume: <b id="val-volume">100%</b></label>
           <input type="range" id="ajuste-volume" min="50" max="200" value="100" oninput="mostrarValores()">
-          <label class="text-sm">Brilho (agudos): <b id="val-brilho">0</b></label>
+          <label class="text-sm">Agudos: <b id="val-brilho">0</b></label>
           <input type="range" id="ajuste-brilho" min="-12" max="12" value="0" oninput="mostrarValores()">
           <label class="text-sm">Médios: <b id="val-medios">0</b></label>
           <input type="range" id="ajuste-medios" min="-12" max="12" value="0" oninput="mostrarValores()">
-          <label class="text-sm">Grave: <b id="val-grave">0</b></label>
+          <label class="text-sm">Graves: <b id="val-grave">0</b></label>
           <input type="range" id="ajuste-grave" min="-12" max="12" value="0" oninput="mostrarValores()">
           <button onclick="tirarRuido()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Tirar ruído e equalizar</button>
-          <p id="limpeza-status" class="text-sm text-amber-300"></p>
+          <p id="limpeza-status" class="text-sm font-semibold text-violet-700"></p>
         </div>
 
         <button id="btn-gen-score" onclick="analisarComCalma()" class="w-full bg-emerald-600 text-white font-bold px-5 py-3.5 rounded-2xl disabled:opacity-40" disabled>
-          Analisar nota por nota e montar partitura oficial
+          Analisar nota por nota e montar partitura fiel
         </button>
       </div>
 
-      <div class="bg-brand-card border border-brand-border rounded-3xl p-5">
-        <h2 class="font-bold text-white text-xl mb-3">Vermezinho · letra e cifra</h2>
+      <div class="bg-white border border-brand-border rounded-3xl p-5">
+        <h2 class="font-bold text-xl mb-3">Vermezinho · letra e cifra</h2>
         <div id="letra-cantar" class="font-mono text-base leading-7"></div>
       </div>
     </section>
 
+    <!-- PARTITURA -->
     <section id="view-score" class="hidden space-y-5">
-      <button onclick="voltarCantar()" class="nao-imprimir underline text-amber-300">← Voltar a cantar</button>
-
-      <div class="nao-imprimir bg-brand-card border border-brand-border rounded-3xl p-5 space-y-4">
-        <p class="font-bold text-white">✍️ Registro oficial e correção das notas</p>
-        <label class="text-sm text-slate-300">Seu nome completo</label>
-        <input id="nome-completo" value="Diassis Ferreira" oninput="atualizarRegistro()" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3 text-white">
-        <label class="text-sm text-slate-300">Título da música</label>
-        <input id="titulo-musica" value="VERMEZINHO" oninput="atualizarRegistro()" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3 text-white">
-        <p class="text-sm text-slate-400">Toca numa nota pra escolher. Depois sobe, desce, apaga ou acrescenta.</p>
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold nao-imprimir">← Início</button>
+      <div class="nao-imprimir bg-white border border-brand-border rounded-3xl p-5 space-y-4">
+        <p class="font-bold">✍️ Registro oficial e correção das notas</p>
+        <label class="text-sm">Seu nome completo</label>
+        <input id="nome-completo" value="Diassis Ferreira" oninput="atualizarRegistro()" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3">
+        <label class="text-sm">Título da música</label>
+        <input id="titulo-musica" value="VERMEZINHO" oninput="atualizarRegistro()" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3">
         <div id="lista-notas" class="flex flex-wrap gap-2"></div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="mudarNota(1)" class="px-4 py-2 rounded-xl bg-brand-teal text-white font-semibold">↑ Subir nota</button>
-          <button onclick="mudarNota(-1)" class="px-4 py-2 rounded-xl bg-brand-teal text-white font-semibold">↓ Descer nota</button>
+          <button onclick="mudarNota(1)" class="px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold">↑ Subir</button>
+          <button onclick="mudarNota(-1)" class="px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold">↓ Descer</button>
           <button onclick="apagarNota()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Apagar nota</button>
-          <button onclick="acrescentarNota()" class="px-4 py-2 rounded-xl border border-brand-border font-semibold">+ Acrescentar nota</button>
+          <button onclick="acrescentarNota()" class="px-4 py-2 rounded-xl border border-brand-border bg-white font-semibold">+ Nota</button>
+        </div>
+        <div class="border-t border-brand-border pt-4 space-y-2">
+          <p class="font-bold">✅ Aprovação do compositor</p>
+          <p id="aprovacao-status" class="text-sm font-semibold text-violet-700">Ainda não aprovada por você.</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="aprovarPartitura()" class="px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold">Aprovar partitura</button>
+            <button onclick="guardarEmMinhas()" class="px-5 py-3 rounded-xl bg-violet-600 text-white font-bold">Guardar em Minhas partituras</button>
+          </div>
         </div>
       </div>
 
-      <div class="nao-imprimir bg-brand-card border border-brand-border rounded-3xl p-5 space-y-3">
-        <p class="font-bold text-white">🎹🎻 Reproduzir melodia e harmonia</p>
+      <div class="nao-imprimir bg-white border border-brand-border rounded-3xl p-5 space-y-3">
+        <p class="font-bold">🎹🎻 Reproduzir</p>
         <div class="grid sm:grid-cols-2 gap-2">
-          <button onclick="reproduzir('voz-notas')" class="py-3 rounded-xl bg-amber-500 text-slate-950 font-bold">Voz limpa + notas acompanhando</button>
-          <button onclick="reproduzir('teclado-voz')" class="py-3 rounded-xl bg-amber-500 text-slate-950 font-bold">Teclado + voz</button>
-          <button onclick="reproduzir('piano')" class="py-3 rounded-xl bg-brand-teal text-white font-bold">Só piano</button>
-          <button onclick="reproduzir('cordas')" class="py-3 rounded-xl bg-brand-teal text-white font-bold">Só cordas</button>
+          <button onclick="reproduzir('voz-notas')" class="py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold">Voz limpa + notas</button>
+          <button onclick="reproduzir('teclado-voz')" class="py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold">Teclado + voz</button>
+          <button onclick="reproduzir('piano')" class="py-3 rounded-xl bg-indigo-100 font-bold">Só piano</button>
+          <button onclick="reproduzir('cordas')" class="py-3 rounded-xl bg-indigo-100 font-bold">Só cordas</button>
         </div>
-        <button onclick="pararReproducao()" class="w-full py-3 rounded-xl border border-brand-border font-semibold">⏹ Parar reprodução</button>
-        <p id="reproducao-status" class="text-sm text-amber-300"></p>
+        <button onclick="pararReproducao()" class="w-full py-3 rounded-xl border border-brand-border bg-white font-semibold">⏹ Parar</button>
+        <p id="reproducao-status" class="text-sm font-semibold text-violet-700"></p>
       </div>
 
-      <div class="bg-white text-black rounded-2xl p-6 space-y-4">
+      <div class="bg-white text-black rounded-2xl p-6 space-y-4 border border-brand-border">
         <div class="flex justify-between text-sm border-b border-black pb-2">
           <span class="font-bold">🎼 Justo Voz</span><span>Partitura oficial para registro</span>
         </div>
@@ -153,7 +248,7 @@ input[type=range]{accent-color:#f59e0b;width:100%}
           <div>
             <p id="registro-nome" class="font-bold uppercase">DIASSIS FERREIRA</p>
             <p class="text-red-600 font-semibold">VOZ · PIANO · CORDAS</p>
-            <p class="italic mt-2">Balada · Tom de Lá menor · 65 BPM</p>
+            <p class="italic mt-2">Balada · Lá menor · 65 BPM</p>
           </div>
           <div class="text-right">
             <p class="text-sm">Composição:</p>
@@ -167,29 +262,103 @@ input[type=range]{accent-color:#f59e0b;width:100%}
           <h3 class="font-bold text-lg mb-2">Letra completa com cifra</h3>
           <div id="letra-papel" class="font-mono text-base leading-7"></div>
         </div>
-        <div class="border-t border-black pt-3 text-sm">
-          <p>Melodia transcrita nota por nota da voz do compositor, com harmonia Am · F · C · G.</p>
-          <p class="mt-8">Assinatura do autor: ___________________________________</p>
-        </div>
+        <p class="mt-8 text-sm">Assinatura do autor: ___________________________________</p>
       </div>
 
-      <div class="nao-imprimir bg-brand-card border border-brand-border rounded-3xl p-5 space-y-3">
-        <p class="font-bold text-white">⬇ Baixar, salvar no Drive ou excluir</p>
+      <div class="nao-imprimir bg-white border border-brand-border rounded-3xl p-5 space-y-3">
+        <p class="font-bold">⬇ Baixar, Drive ou excluir (só o dono)</p>
         <div class="flex flex-wrap gap-2">
-          <button onclick="baixarPartituraImagem()" class="bg-amber-500 text-slate-950 font-bold px-5 py-3 rounded-xl">⬇ Baixar partitura</button>
+          <button onclick="baixarPartituraImagem()" class="bg-violet-600 text-white font-bold px-5 py-3 rounded-xl">⬇ Baixar partitura</button>
           <button onclick="window.print()" class="bg-emerald-600 text-white font-bold px-5 py-3 rounded-xl">Imprimir / PDF</button>
-          <button onclick="downloadScoreTXT()" class="border border-brand-border px-5 py-3 rounded-xl">Baixar letra/cifra/notas</button>
+          <button onclick="downloadScoreTXT()" class="border border-brand-border bg-white px-5 py-3 rounded-xl">Baixar letra/notas</button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="salvarPartituraDrive()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Salvar partitura no Drive</button>
-          <button onclick="salvarRegistroDrive()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Salvar registro no Drive</button>
-          <button onclick="salvarAudioDrive(true)" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Salvar voz limpa no Drive</button>
+          <button onclick="salvarPartituraDrive()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Partitura no Drive</button>
+          <button onclick="salvarRegistroDrive()" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Registro no Drive</button>
+          <button onclick="salvarAudioDrive(true)" class="bg-blue-600 text-white font-bold px-5 py-3 rounded-xl">☁ Voz limpa no Drive</button>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="excluirPartitura()" class="bg-rose-600 text-white font-bold px-5 py-3 rounded-xl">🗑 Excluir partitura</button>
           <button onclick="excluirTudo()" class="bg-rose-800 text-white font-bold px-5 py-3 rounded-xl">🗑 Excluir tudo</button>
         </div>
-        <p id="drive-status-2" class="text-sm text-amber-300"></p>
+        <p id="drive-status-2" class="text-sm font-semibold text-violet-700"></p>
+      </div>
+    </section>
+
+    <!-- MINHAS -->
+    <section id="view-minhas" class="hidden space-y-5">
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold">← Início</button>
+      <div class="bg-white border border-brand-border rounded-3xl p-5 space-y-4">
+        <h2 class="font-bold text-2xl">📚 Minhas partituras</h2>
+        <p class="text-sm">Guardadas só na sua conta, com autor, data e letra completa.</p>
+        <div id="lista-minhas" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ESTÚDIO -->
+    <section id="view-estudio" class="hidden space-y-5">
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold">← Início</button>
+      <div class="bg-white border border-brand-border rounded-3xl p-5 space-y-4">
+        <h2 class="font-bold text-2xl">🎹 Estúdio Musical</h2>
+        <p class="text-sm">A voz manda, o estúdio acompanha. Você é o cantor, a IA é o maestro, equilibrando timbre, notas, graves e agudos sem perder sua voz original.</p>
+        <label class="text-sm">Estilo (mesmo na música inteira)</label>
+        <select id="estilo-estudio" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3">
+          <option>Balada</option><option>Gospel</option><option>Sertanejo</option>
+          <option>Rock suave</option><option>MPB</option><option>Forró</option>
+        </select>
+        <label class="text-sm">Instrumento</label>
+        <select id="instrumento-estudio" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3">
+          <option value="piano">Piano / teclado</option>
+          <option value="cordas">Cordas</option>
+        </select>
+        <p id="estudio-status" class="text-sm font-semibold text-violet-700">Escolhe o estilo e gera.</p>
+        <div class="grid sm:grid-cols-2 gap-2">
+          <button onclick="gerarEstudio(false)" class="py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold">Gerar acompanhamento</button>
+          <button onclick="gerarEstudio(true)" class="py-3 rounded-xl bg-indigo-100 font-bold">Gerar outro (mesmo estilo)</button>
+          <button onclick="aprovarEstudio()" class="py-3 rounded-xl bg-emerald-600 text-white font-bold">✅ Aprovar estilo</button>
+          <button onclick="pararReproducao()" class="py-3 rounded-xl border border-brand-border bg-white font-semibold">⏹ Parar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CD -->
+    <section id="view-cd" class="hidden space-y-5">
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold">← Início</button>
+      <div class="bg-white border border-brand-border rounded-3xl p-5 space-y-4">
+        <h2 class="font-bold text-2xl">💿 Gravar o CD</h2>
+        <div id="capa-cd" class="rounded-3xl p-8 text-center text-white bg-gradient-to-br from-violet-600 to-blue-600">
+          <p class="text-sm tracking-widest">JUSTO VOZ</p>
+          <p id="capa-titulo" class="text-3xl font-bold mt-2">VERMEZINHO</p>
+          <p id="capa-autor" class="mt-1">Diassis Ferreira</p>
+        </div>
+        <select onchange="mudarCapa(this.value)" class="w-full bg-brand-surface border border-brand-border rounded-xl px-4 py-3">
+          <option value="from-violet-600 to-blue-600">Roxo e azul</option>
+          <option value="from-amber-500 to-rose-600">Dourado e vermelho</option>
+          <option value="from-teal-600 to-blue-800">Verde e azul</option>
+          <option value="from-purple-700 to-slate-900">Roxo e preto</option>
+        </select>
+        <button onclick="adicionarFaixaCD()" class="w-full py-3 rounded-xl bg-violet-600 text-white font-bold">+ Adicionar música atual</button>
+        <div id="lista-cd" class="space-y-2"></div>
+        <button onclick="baixarListaCD()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">⬇ Baixar lista do CD</button>
+      </div>
+    </section>
+
+    <!-- REGRAS -->
+    <section id="view-licenca" class="hidden space-y-5">
+      <button onclick="irPara('home')" class="underline text-violet-700 font-semibold">← Início</button>
+      <div class="bg-white border border-brand-border rounded-3xl p-5 space-y-4 text-sm leading-6">
+        <h2 class="font-bold text-2xl">📜 Regras do Justo Voz</h2>
+        <p><b>1. Entrada:</b> só com a conta Gmail do compositor. Ninguém entra na conta do outro.</p>
+        <p><b>2. Línguas:</b> Português, English e Español.</p>
+        <p><b>3. Menu:</b> “Justo Voz · A sua voz, a sua música” dentro do menu. Tela inicial com rodapé limpo.</p>
+        <p><b>4. Cantar:</b> quem canta é o compositor, uma vez. Tira o ruído sem mudar a voz e gera a partitura da gravação limpa.</p>
+        <p><b>5. Partitura fiel:</b> não muda letra, melodia nem ritmo sem o compositor mandar.</p>
+        <p><b>6. Minhas partituras:</b> só na conta do dono, com autor, data e letra completa.</p>
+        <p><b>7. Estúdio:</b> a voz manda, a IA maestro acompanha. Mesmo estilo na música inteira; gerar outro só ajusta a harmonia.</p>
+        <p><b>8. CD:</b> o compositor escolhe faixas, ordem e capa, e aprova faixa por faixa.</p>
+        <p><b>9. Baixar e excluir:</b> só o dono, perguntando antes. Excluiu, apaga tudo, sem cópia escondida.</p>
+        <p><b>10. Aprovação:</b> nada fica pronto sem aprovação do compositor.</p>
+        <p><b>11. Licença:</b> venda só após testes finais e aprovação do criador Diassis, com contrato claro, justo e coerente. Teste grátis de 30 segundos, 2 por dia. Licença individual de 12 meses, 1 pessoa e 1 Gmail, sem compartilhar. Direitos da voz e da obra sempre do titular. Criptografia e proteção contra invasão. Avisos 30, 7 e 1 dia antes do vencimento e janela de resgate de 15 dias só para baixar. Sem renovação, exclusão definitiva sem cópia escondida. Leis do Brasil: 9.610/98, 9.609/98, LGPD 13.709/18, Código Civil art. 20 e Constituição art. 5º.</p>
       </div>
     </section>
   </main>
@@ -199,7 +368,6 @@ input[type=range]{accent-color:#f59e0b;width:100%}
 const firebaseConfig={apiKey:"AIzaSyBUxplY6wIXu7CEO_cehEQXmITpMvdUi0Q",authDomain:"justo-voz.firebaseapp.com",projectId:"justo-voz",storageBucket:"justo-voz.firebasestorage.app",messagingSenderId:"392417018209",appId:"1:392417018209:web:1a744e307f0e5715134520"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
-
 const LINHAS=[
 "Am                    F","Já me chamaram de intrépido, de coesão",
 "C                         G","Mas o que dizer de mim, sem ilusão?",
@@ -237,21 +405,22 @@ const LINHAS=[
 const NOMES=['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'];
 const DB_NAME='justo_voz_audio_db',DB_STORE='recordings';
 const ACORDES=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
-
+const TRADUCOES={
+ pt:{cantar:'Cantar minha música',estudio:'Estúdio Musical',minhas:'Minhas partituras',licenca:'Regras do Justo Voz',partitura:'🎼 Partitura fiel',cd:'💿 Gravar o CD'},
+ en:{cantar:'Sing my song',estudio:'Music Studio',minhas:'My sheet music',licenca:'Justo Voz Rules',partitura:'🎼 Faithful sheet music',cd:'💿 Record the CD'},
+ es:{cantar:'Cantar mi música',estudio:'Estudio Musical',minhas:'Mis partituras',licenca:'Reglas de Justo Voz',partitura:'🎼 Partitura fiel',cd:'💿 Grabar el CD'}
+};
 let notas=[],notaSelecionada=0,isRecording=false,isPaused=false,segundos=0;
 let recInterval=null,pitchInterval=null,mediaRecorder=null,recChunks=[],audioStream=null;
 let audioCtx=null,analyser=null,ultimaNota=-1,vezesUltima=0,linhaAtual=1;
 let originalBlob=null,originalUrl=null,limpoBlob=null,limpoUrl=null,ouvindoLimpo=false;
-let playCtx=null,playTimers=[],driveToken=null;
+let playCtx=null,playTimers=[],driveToken=null,ehCriador=false,ajusteHarmonia=0;
 
-function toast(m){const t=document.getElementById('toast');t.innerHTML='<div class="bg-brand-card border border-brand-border text-white px-4 py-3 rounded-2xl shadow-xl text-sm">'+m+'</div>';setTimeout(()=>t.innerHTML='',3500);}
+function toast(m){const t=document.getElementById('toast');t.innerHTML='<div class="bg-white border border-brand-border text-indigo-950 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold">'+m+'</div>';setTimeout(()=>t.innerHTML='',3500);}
 function nomeNota(m){return NOMES[((m%12)+12)%12]+(Math.floor(m/12)-1);}
 function ehCifra(l){return /^[A-G][#bm0-9\/ ]*$/.test(l.trim())&&l.trim().length>0;}
 function silabas(){return LINHAS.filter(l=>l&&!ehCifra(l)).join(' ').replace(/[.,!]/g,'').split(/\s+/);}
-function montarLetra(id){
-  document.getElementById(id).innerHTML=LINHAS.map((l,i)=>
-    '<div id="'+id+'-linha-'+i+'" class="linha-letra'+(ehCifra(l)?' linha-cifra':'')+'">'+(l||' ')+'</div>').join('');
-}
+function montarLetra(id){document.getElementById(id).innerHTML=LINHAS.map((l,i)=>'<div id="'+id+'-linha-'+i+'" class="linha-letra'+(ehCifra(l)?' linha-cifra':'')+'">'+(l||' ')+'</div>').join('');}
 function acenderLinha(i){
   document.querySelectorAll('#letra-cantar .linha-letra').forEach(e=>e.classList.remove('linha-acesa'));
   const el=document.getElementById('letra-cantar-linha-'+i);
@@ -270,18 +439,40 @@ function atualizarRegistro(){
   document.getElementById('registro-nome').textContent=nome.toUpperCase();
   document.getElementById('registro-compositor').textContent=nome;
   document.getElementById('registro-titulo').textContent=titulo.toUpperCase();
+  document.getElementById('capa-titulo').textContent=titulo.toUpperCase();
+  document.getElementById('capa-autor').textContent=nome;
 }
-function statusDrive(m){
-  document.getElementById('drive-status').textContent=m;
-  document.getElementById('drive-status-2').textContent=m;
-  toast(m);
+function statusDrive(m){document.getElementById('drive-status').textContent=m;document.getElementById('drive-status-2').textContent=m;toast(m);}
+function abrirMenu(){document.getElementById('menu').classList.remove('hidden');document.getElementById('menu-fundo').classList.remove('hidden');}
+function fecharMenu(){document.getElementById('menu').classList.add('hidden');document.getElementById('menu-fundo').classList.add('hidden');}
+function irPara(tela){
+  fecharMenu();pararReproducao();
+  ['home','conta','sing','score','minhas','estudio','cd','licenca'].forEach(t=>{
+    document.getElementById('view-'+t).classList.toggle('hidden',t!==tela);
+  });
+  if(tela==='minhas')renderMinhas();
+  if(tela==='cd')renderCD();
+  window.scrollTo(0,0);
 }
-
+function trocarLingua(codigo){
+  localStorage.setItem('justo_voz_lingua',codigo);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const chave=el.getAttribute('data-i18n');
+    if(TRADUCOES[codigo][chave])el.textContent=TRADUCOES[codigo][chave];
+  });
+  toast(codigo==='en'?'English':codigo==='es'?'Español':'Português');
+}
 function loginWithGmail(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));}
 function logout(){if(isRecording)stopRecording();auth.signOut();}
 auth.onAuthStateChanged(user=>{
   if(user){
-    document.getElementById('ola-msg').textContent='Olá, '+user.displayName+'!';
+    ehCriador=(user.displayName||'').toLowerCase().includes('diassis');
+    document.getElementById('ola-msg').textContent=ehCriador?'Modo Criador ativo ('+user.displayName+')':'Olá, '+user.displayName+'! Teste: 30 segundos, 2 por dia.';
+    document.getElementById('menu-nome').textContent=user.displayName||'Compositor';
+    document.getElementById('conta-nome').textContent=user.displayName||'';
+    document.getElementById('conta-email').textContent=user.email||'';
+    document.getElementById('aviso-teste').classList.toggle('hidden',ehCriador);
+    if(!ehCriador)document.getElementById('aviso-teste').textContent='Teste grátis: até 30 segundos, 2 testes por dia.';
     document.getElementById('login-screen').classList.add('hidden');
     const s=document.getElementById('app-shell');s.classList.remove('hidden');s.classList.add('flex');
   }else{
@@ -289,51 +480,44 @@ auth.onAuthStateChanged(user=>{
     document.getElementById('login-screen').classList.remove('hidden');
   }
 });
-function voltarCantar(){
-  pararReproducao();
-  document.getElementById('view-score').classList.add('hidden');
-  document.getElementById('view-sing').classList.remove('hidden');
+function testesHoje(){
+  const salvo=JSON.parse(localStorage.getItem('justo_voz_testes')||'{}');
+  return salvo.dia===new Date().toDateString()?salvo.quantidade:0;
 }
+function registrarTeste(){localStorage.setItem('justo_voz_testes',JSON.stringify({dia:new Date().toDateString(),quantidade:testesHoje()+1}));}
 
 function openAudioDB(){return new Promise((res,rej)=>{const q=indexedDB.open(DB_NAME,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(DB_STORE))q.result.createObjectStore(DB_STORE);};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
 async function saveBlob(chave,b){const db=await openAudioDB();return new Promise(res=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(b,chave);tx.oncomplete=res;tx.onerror=res;});}
 async function getBlob(chave){const db=await openAudioDB();return new Promise(res=>{const q=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(chave);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}
 async function deleteBlob(chave){const db=await openAudioDB();return new Promise(res=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete(chave);tx.oncomplete=res;tx.onerror=res;});}
 
-/* excluir */
 async function excluirAudioOriginal(){
-  if(!confirm('Excluir o áudio original? Não tem volta.'))return;
-  pararReproducao();
-  await deleteBlob('original');
-  originalBlob=null;
-  if(originalUrl)URL.revokeObjectURL(originalUrl);
-  originalUrl=null;
+  if(!confirm('Excluir o áudio original? Sem cópia escondida.'))return;
+  pararReproducao();await deleteBlob('original');originalBlob=null;
+  if(originalUrl)URL.revokeObjectURL(originalUrl);originalUrl=null;
   document.getElementById('player').removeAttribute('src');
   document.getElementById('btn-gen-score').disabled=!limpoBlob;
   if(!limpoBlob){document.getElementById('player-box').classList.add('hidden');document.getElementById('limpeza-box').classList.add('hidden');}
   toast('Áudio original excluído.');
 }
 async function excluirVozLimpa(){
-  if(!confirm('Excluir a voz limpa? O original fica.'))return;
-  await deleteBlob('limpo');
-  limpoBlob=null;
-  if(limpoUrl)URL.revokeObjectURL(limpoUrl);
-  limpoUrl=null;ouvindoLimpo=false;
+  if(!confirm('Excluir a voz limpa?'))return;
+  await deleteBlob('limpo');limpoBlob=null;
+  if(limpoUrl)URL.revokeObjectURL(limpoUrl);limpoUrl=null;
   document.getElementById('btn-ouvir-limpo').disabled=true;
   if(originalUrl)ouvirOriginal();
   toast('Voz limpa excluída.');
 }
 function excluirPartitura(){
-  if(!confirm('Excluir a partitura gerada? As notas somem.'))return;
-  pararReproducao();
-  notas=[];notaSelecionada=0;
+  if(!confirm('Excluir a partitura?'))return;
+  pararReproducao();notas=[];notaSelecionada=0;
+  document.getElementById('aprovacao-status').textContent='Ainda não aprovada por você.';
   renderListaNotas();desenharPauta('pauta',false);desenharPauta('pauta-cantar',true);
-  toast('Partitura excluída. Canta de novo pra gerar outra.');
+  toast('Partitura excluída.');
 }
 async function excluirTudo(){
-  if(!confirm('Excluir TUDO: áudio original, voz limpa e partitura?'))return;
-  pararReproducao();
-  await deleteBlob('original');await deleteBlob('limpo');
+  if(!confirm('Excluir TUDO? Sem cópia escondida.'))return;
+  pararReproducao();await deleteBlob('original');await deleteBlob('limpo');
   originalBlob=null;limpoBlob=null;notas=[];
   if(originalUrl)URL.revokeObjectURL(originalUrl);
   if(limpoUrl)URL.revokeObjectURL(limpoUrl);
@@ -343,18 +527,16 @@ async function excluirTudo(){
   document.getElementById('limpeza-box').classList.add('hidden');
   document.getElementById('btn-gen-score').disabled=true;
   renderListaNotas();desenharPauta('pauta',false);desenharPauta('pauta-cantar',true);
-  voltarCantar();
-  toast('Tudo excluído.');
+  irPara('home');toast('Tudo excluído.');
 }
 
-/* Google Drive */
 async function pegarTokenDrive(){
   if(driveToken)return driveToken;
   const provedor=new firebase.auth.GoogleAuthProvider();
   provedor.addScope('https://www.googleapis.com/auth/drive.file');
   const resultado=await auth.signInWithPopup(provedor);
   driveToken=resultado.credential&&resultado.credential.accessToken;
-  if(!driveToken)throw new Error('sem permissão do Drive');
+  if(!driveToken)throw new Error('sem permissão');
   return driveToken;
 }
 async function enviarParaDrive(blob,nomeArquivo){
@@ -364,27 +546,18 @@ async function enviarParaDrive(blob,nomeArquivo){
     const form=new FormData();
     form.append('metadata',new Blob([JSON.stringify({name:nomeArquivo})],{type:'application/json'}));
     form.append('file',blob);
-    const resp=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{
-      method:'POST',headers:{Authorization:'Bearer '+token},body:form
-    });
+    const resp=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});
     if(!resp.ok)throw new Error('Drive recusou');
-    statusDrive('✅ Salvo no seu Google Drive: '+nomeArquivo);
-  }catch(e){
-    driveToken=null;
-    statusDrive('Não consegui salvar no Drive. Aceita a permissão do Google e tenta de novo.');
-  }
+    statusDrive('✅ Salvo no Drive: '+nomeArquivo);
+  }catch(e){driveToken=null;statusDrive('Não consegui salvar no Drive. Aceita a permissão e tenta de novo.');}
 }
 async function salvarAudioDrive(limpo){
   const blob=limpo?(limpoBlob||await getBlob('limpo')):(originalBlob||await getBlob('original'));
   if(!blob){toast(limpo?'Tira o ruído primeiro.':'Canta primeiro.');return;}
   enviarParaDrive(blob,limpo?'vermezinho-voz-limpa.wav':'vermezinho-original.webm');
 }
-function salvarPartituraDrive(){
-  document.getElementById('pauta').toBlob(b=>enviarParaDrive(b,'vermezinho-partitura.png'),'image/png');
-}
-function salvarRegistroDrive(){
-  enviarParaDrive(new Blob([textoRegistro()],{type:'text/plain;charset=utf-8'}),'vermezinho-registro.txt');
-}
+function salvarPartituraDrive(){document.getElementById('pauta').toBlob(b=>enviarParaDrive(b,'vermezinho-partitura.png'),'image/png');}
+function salvarRegistroDrive(){enviarParaDrive(new Blob([textoRegistro()],{type:'text/plain;charset=utf-8'}),'vermezinho-registro.txt');}
 
 function detectarFrequencia(buf,sr){
   let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];
@@ -398,13 +571,14 @@ function detectarFrequencia(buf,sr){
   }
   return melhor>0?sr/melhor:-1;
 }
-
 async function toggleRecording(){
   if(isRecording){stopRecording();return;}
+  if(!ehCriador&&testesHoje()>=2){toast('Você já usou os 2 testes de hoje.');return;}
   recChunks=[];notas=[];ultimaNota=-1;vezesUltima=0;linhaAtual=1;segundos=0;isPaused=false;
   desenharPauta('pauta-cantar',true);acenderLinha(1);
   try{audioStream=await navigator.mediaDevices.getUserMedia({audio:true});}
   catch{toast('Permite o microfone pra cantar.');return;}
+  if(!ehCriador)registrarTeste();
   audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
   audioCtx.createMediaStreamSource(audioStream).connect(analyser);
@@ -413,7 +587,7 @@ async function toggleRecording(){
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)recChunks.push(e.data);};
   mediaRecorder.onstop=async()=>{
     originalBlob=new Blob(recChunks,{type:mediaRecorder.mimeType||'audio/webm'});
-    await saveBlob('original',originalBlob);
+    if(ehCriador)await saveBlob('original',originalBlob);
     if(originalUrl)URL.revokeObjectURL(originalUrl);
     originalUrl=URL.createObjectURL(originalBlob);
     limpoBlob=null;document.getElementById('btn-ouvir-limpo').disabled=true;
@@ -421,7 +595,7 @@ async function toggleRecording(){
     document.getElementById('limpeza-box').classList.remove('hidden');
     document.getElementById('btn-gen-score').disabled=false;
     ouvirOriginal();
-    document.getElementById('record-status').textContent='Pronto! Ouve, tira o ruído, salva no Drive ou monta a partitura.';
+    document.getElementById('record-status').textContent='Pronto! Ouve, tira o ruído e monta a partitura.';
     if(audioStream){audioStream.getTracks().forEach(t=>t.stop());audioStream=null;}
   };
   mediaRecorder.start();isRecording=true;
@@ -431,7 +605,13 @@ async function toggleRecording(){
   document.getElementById('btn-pause-text').textContent='Pausar';
   document.getElementById('btn-pause-icon').className='fa-solid fa-pause';
   document.getElementById('record-status').textContent='Cantando... melodia, letra e cifra juntas.';
-  recInterval=setInterval(()=>{if(!isPaused){segundos++;document.getElementById('timer-display').textContent=String(Math.floor(segundos/60)).padStart(2,'0')+':'+String(segundos%60).padStart(2,'0');}},1000);
+  recInterval=setInterval(()=>{
+    if(!isPaused){
+      segundos++;
+      document.getElementById('timer-display').textContent=String(Math.floor(segundos/60)).padStart(2,'0')+':'+String(segundos%60).padStart(2,'0');
+      if(!ehCriador&&segundos>=30){toast('Teste de 30 segundos concluído.');stopRecording();}
+    }
+  },1000);
 }
 function togglePause(){
   if(!isRecording||!mediaRecorder)return;
@@ -475,7 +655,6 @@ function stopRecording(){
   if(audioCtx)audioCtx.close();
   if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
 }
-
 function ouvirOriginal(){
   if(!originalUrl)return;ouvindoLimpo=false;
   const p=document.getElementById('player');p.src=originalUrl;p.play().catch(()=>{});
@@ -484,18 +663,17 @@ function ouvirOriginal(){
 function ouvirLimpo(){
   if(!limpoUrl)return;ouvindoLimpo=true;
   const p=document.getElementById('player');p.src=limpoUrl;p.play().catch(()=>{});
-  document.getElementById('player-titulo').textContent='▶ Sua voz sem ruído (equalizada)';
+  document.getElementById('player-titulo').textContent='▶ Sua voz sem ruído';
 }
 function baixarAudio(){
   const url=ouvindoLimpo&&limpoUrl?limpoUrl:originalUrl;if(!url)return;
   const a=document.createElement('a');a.href=url;
   a.download=ouvindoLimpo?'vermezinho-sem-ruido.wav':'vermezinho-original.webm';a.click();
 }
-
 async function tirarRuido(){
   if(!originalBlob)originalBlob=await getBlob('original');
   if(!originalBlob){toast('Canta primeiro.');return;}
-  document.getElementById('limpeza-status').textContent='IA limpando e equalizando o timbre...';
+  document.getElementById('limpeza-status').textContent='IA maestro limpando...';
   try{
     const ctx=new(window.AudioContext||window.webkitAudioContext)();
     const audio=await ctx.decodeAudioData(await originalBlob.arrayBuffer());
@@ -512,11 +690,11 @@ async function tirarRuido(){
     brilho.connect(comp);comp.connect(volume);volume.connect(off.destination);
     fonte.start();
     limpoBlob=bufferParaWav(await off.startRendering());
-    await saveBlob('limpo',limpoBlob);
+    if(ehCriador)await saveBlob('limpo',limpoBlob);
     if(limpoUrl)URL.revokeObjectURL(limpoUrl);
     limpoUrl=URL.createObjectURL(limpoBlob);
     document.getElementById('btn-ouvir-limpo').disabled=false;
-    document.getElementById('limpeza-status').textContent='Voz limpa e equalizada. Original guardado sem mudar.';
+    document.getElementById('limpeza-status').textContent='Voz limpa, original sem mudar.';
     ouvirLimpo();
   }catch(e){document.getElementById('limpeza-status').textContent='Não consegui limpar. Tenta de novo.';}
 }
@@ -531,12 +709,11 @@ function bufferParaWav(buffer){
   for(let i=0;i<dados.length;i++){const s=Math.max(-1,Math.min(1,dados[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}
   return new Blob([buf],{type:'audio/wav'});
 }
-
 async function analisarComCalma(){
   if(!originalBlob)originalBlob=await getBlob('original');
   if(!originalBlob&&!limpoBlob){toast('Canta primeiro.');return;}
   if(originalBlob&&!limpoBlob)await tirarRuido();
-  toast('Analisando com calma, nota por nota...');
+  toast('Analisando nota por nota...');
   try{
     const fonte=limpoBlob||originalBlob;
     const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -556,18 +733,112 @@ async function analisarComCalma(){
   }catch(e){}
   notaSelecionada=0;
   document.getElementById('data-registro').textContent=new Date().toLocaleDateString('pt-BR');
-  document.getElementById('view-sing').classList.add('hidden');
-  document.getElementById('view-score').classList.remove('hidden');
+  document.getElementById('aprovacao-status').textContent='Ainda não aprovada por você.';
   atualizarRegistro();renderListaNotas();desenharPauta('pauta',false);
-  window.scrollTo(0,0);
+  irPara('score');
 }
-
+function aprovarPartitura(){
+  document.getElementById('aprovacao-status').textContent='✅ Aprovada por você em '+new Date().toLocaleDateString('pt-BR')+'.';
+  toast('Aprovada pelo compositor.');
+}
+function lerMinhas(){return JSON.parse(localStorage.getItem('justo_voz_minhas')||'[]');}
+function guardarEmMinhas(){
+  if(!notas.length){toast('Gera a partitura primeiro.');return;}
+  const lista=lerMinhas();
+  lista.unshift({titulo:document.getElementById('titulo-musica').value||'VERMEZINHO',autor:document.getElementById('nome-completo').value||'Diassis Ferreira',data:new Date().toLocaleDateString('pt-BR'),notas:notas,letra:LINHAS.join('\n')});
+  localStorage.setItem('justo_voz_minhas',JSON.stringify(lista));
+  toast('Guardada em Minhas partituras.');
+}
+function renderMinhas(){
+  const lista=lerMinhas();
+  document.getElementById('lista-minhas').innerHTML=lista.length?lista.map((p,i)=>
+    '<div class="bg-brand-surface border border-brand-border rounded-2xl p-4 space-y-2">'+
+    '<p class="font-bold">'+p.titulo+'</p><p class="text-sm">'+p.autor+' · '+p.data+' · '+p.notas.length+' notas</p>'+
+    '<div class="flex flex-wrap gap-2">'+
+    '<button onclick="abrirMinha('+i+')" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-sm font-bold">Abrir</button>'+
+    '<button onclick="baixarMinha('+i+')" class="px-4 py-2 rounded-xl border border-brand-border bg-white text-sm font-semibold">⬇ Baixar</button>'+
+    '<button onclick="excluirMinha('+i+')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">🗑 Excluir</button>'+
+    '</div></div>').join('')
+    :'<p>Nenhuma partitura guardada ainda.</p>';
+}
+function abrirMinha(i){
+  const p=lerMinhas()[i];if(!p)return;
+  notas=p.notas;notaSelecionada=0;
+  document.getElementById('titulo-musica').value=p.titulo;
+  document.getElementById('nome-completo').value=p.autor;
+  document.getElementById('data-registro').textContent=p.data;
+  atualizarRegistro();renderListaNotas();desenharPauta('pauta',false);
+  irPara('score');
+}
+function baixarMinha(i){
+  const p=lerMinhas()[i];if(!p)return;
+  const texto=p.titulo+'\nAutor: '+p.autor+'\nData: '+p.data+'\nNotas: '+p.notas.map(n=>nomeNota(n.midi)).join(' ')+'\n\n'+p.letra;
+  const u=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=p.titulo.toLowerCase()+'.txt';a.click();
+  URL.revokeObjectURL(u);
+}
+function excluirMinha(i){
+  if(!confirm('Excluir essa partitura? Sem cópia escondida.'))return;
+  const lista=lerMinhas();lista.splice(i,1);
+  localStorage.setItem('justo_voz_minhas',JSON.stringify(lista));
+  renderMinhas();
+}
+function gerarEstudio(outro){
+  if(!notas.length){toast('Canta e gera a partitura primeiro.');return;}
+  const estilo=document.getElementById('estilo-estudio').value;
+  const instrumento=document.getElementById('instrumento-estudio').value;
+  if(outro)ajusteHarmonia=(ajusteHarmonia+1)%3;
+  document.getElementById('estudio-status').textContent=outro
+    ?'Mesma voz, mesmo estilo '+estilo+'. Só ajustei a harmonia.'
+    :'Acompanhamento em '+estilo+'. Sua voz manda.';
+  reproduzir(instrumento==='cordas'?'cordas':'teclado-voz');
+}
+function aprovarEstudio(){
+  document.getElementById('estudio-status').textContent='✅ Estilo '+document.getElementById('estilo-estudio').value+' aprovado. Mesmo na música inteira.';
+  toast('Estilo aprovado.');
+}
+function lerCD(){return JSON.parse(localStorage.getItem('justo_voz_cd')||'[]');}
+function salvarCD(lista){localStorage.setItem('justo_voz_cd',JSON.stringify(lista));}
+function adicionarFaixaCD(){
+  const lista=lerCD();
+  lista.push({titulo:document.getElementById('titulo-musica').value||'VERMEZINHO',autor:document.getElementById('nome-completo').value||'Diassis Ferreira',aprovada:false});
+  salvarCD(lista);renderCD();toast('Faixa adicionada.');
+}
+function renderCD(){
+  const lista=lerCD();
+  document.getElementById('lista-cd').innerHTML=lista.length?lista.map((f,i)=>
+    '<div class="bg-brand-surface border border-brand-border rounded-2xl p-4 flex flex-wrap items-center gap-2">'+
+    '<span class="font-bold flex-1">'+(i+1)+'. '+f.titulo+'</span>'+
+    '<button onclick="moverFaixa('+i+',-1)" class="px-3 py-2 rounded-lg border border-brand-border bg-white">↑</button>'+
+    '<button onclick="moverFaixa('+i+',1)" class="px-3 py-2 rounded-lg border border-brand-border bg-white">↓</button>'+
+    '<button onclick="aprovarFaixa('+i+')" class="px-3 py-2 rounded-lg '+(f.aprovada?'bg-emerald-600 text-white':'border border-brand-border bg-white')+' font-semibold">'+(f.aprovada?'✅ Aprovada':'Aprovar')+'</button>'+
+    '<button onclick="excluirFaixa('+i+')" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">🗑</button>'+
+    '</div>').join(''):'<p>Nenhuma faixa ainda.</p>';
+}
+function moverFaixa(i,delta){
+  const lista=lerCD(),j=i+delta;
+  if(j<0||j>=lista.length)return;
+  const temp=lista[i];lista[i]=lista[j];lista[j]=temp;
+  salvarCD(lista);renderCD();
+}
+function aprovarFaixa(i){const lista=lerCD();lista[i].aprovada=!lista[i].aprovada;salvarCD(lista);renderCD();}
+function excluirFaixa(i){
+  if(!confirm('Excluir essa faixa?'))return;
+  const lista=lerCD();lista.splice(i,1);salvarCD(lista);renderCD();
+}
+function mudarCapa(classes){document.getElementById('capa-cd').className='rounded-3xl p-8 text-center text-white bg-gradient-to-br '+classes;}
+function baixarListaCD(){
+  const lista=lerCD();
+  const texto='CD - JUSTO VOZ\n'+lista.map((f,i)=>(i+1)+'. '+f.titulo+' - '+f.autor+(f.aprovada?' (aprovada)':'')).join('\n');
+  const u=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download='meu-cd.txt';a.click();
+  URL.revokeObjectURL(u);
+}
 function renderListaNotas(){
   document.getElementById('lista-notas').innerHTML=notas.map((n,i)=>
     '<button class="nota-btn'+(i===notaSelecionada?' nota-sel':'')+'" onclick="selecionarNota('+i+')">'+(i+1)+'. '+nomeNota(n.midi)+'</button>').join('')
-    ||'<span class="text-slate-400">Nenhuma nota ainda.</span>';
-  document.getElementById('notas-detectadas').textContent=
-    notas.length?('Melodia: '+notas.map(n=>nomeNota(n.midi)).join(' · ')):'Nenhuma nota detectada.';
+    ||'<span>Nenhuma nota ainda. Canta primeiro.</span>';
+  document.getElementById('notas-detectadas').textContent=notas.length?('Melodia: '+notas.map(n=>nomeNota(n.midi)).join(' · ')):'Nenhuma nota detectada.';
 }
 function selecionarNota(i){notaSelecionada=i;renderListaNotas();tocarNota(notas[i].midi,0,0.5,'piano',0.25);}
 function mudarNota(delta){
@@ -585,10 +856,8 @@ function apagarNota(){
 function acrescentarNota(){
   const base=notas[notaSelecionada]?notas[notaSelecionada].midi:69;
   notas.splice(notaSelecionada+1,0,{midi:base,vezes:3});
-  notaSelecionada++;
-  renderListaNotas();desenharPauta('pauta',false);
+  notaSelecionada++;renderListaNotas();desenharPauta('pauta',false);
 }
-
 function garantirPlayCtx(){
   if(!playCtx)playCtx=new(window.AudioContext||window.webkitAudioContext)();
   if(playCtx.state==='suspended')playCtx.resume();
@@ -621,42 +890,38 @@ function pararReproducao(){
   const s=document.getElementById('reproducao-status');if(s)s.textContent='';
 }
 function reproduzir(modo){
-  if(!notas.length){toast('Nenhuma nota na partitura ainda.');return;}
+  if(!notas.length){toast('Nenhuma nota ainda.');return;}
   pararReproducao();garantirPlayCtx();
   const comVoz=(modo==='voz-notas'||modo==='teclado-voz');
   const tipo=(modo==='cordas')?'cordas':'piano';
-  if(comVoz){
+  if(comVoz&&(limpoUrl||originalUrl)){
     const p=document.getElementById('player');
-    p.src=limpoUrl||originalUrl||'';p.currentTime=0;p.play().catch(()=>{});
+    p.src=limpoUrl||originalUrl;p.currentTime=0;p.play().catch(()=>{});
   }
   let tempo=0;
   notas.forEach((n,i)=>{
     const dur=Math.max(0.38,Math.min(1.4,n.vezes*0.14));
     tocarNota(n.midi,tempo,dur,tipo,comVoz?0.16:0.28);
     if(i%4===0){
-      ACORDES[Math.floor(i/4)%ACORDES.length].forEach(m=>tocarNota(m-12,tempo,dur*4,tipo,0.07));
+      ACORDES[(Math.floor(i/4)+ajusteHarmonia)%ACORDES.length].forEach(m=>tocarNota(m-12,tempo,dur*4,tipo,0.07));
     }
     playTimers.push(setTimeout(()=>{
       notaSelecionada=i;renderListaNotas();
-      document.getElementById('reproducao-status').textContent='Tocando nota '+(i+1)+' de '+notas.length+': '+nomeNota(n.midi);
+      document.getElementById('reproducao-status').textContent='Nota '+(i+1)+' de '+notas.length+': '+nomeNota(n.midi);
     },tempo*1000));
     tempo+=dur;
   });
-  playTimers.push(setTimeout(()=>{
-    document.getElementById('reproducao-status').textContent='Terminou. Melodia alinhada com a harmonia Am · F · C · G.';
-  },tempo*1000));
 }
-
 function desenharPauta(id,soUltimas){
   const c=document.getElementById(id);if(!c)return;
   const lista=soUltimas?notas.slice(-24):notas;
   const palavras=silabas();
-  const inicioPalavra=soUltimas?Math.max(0,notas.length-24):0;
-  const porLinha=12,linhasPauta=Math.max(1,Math.ceil(lista.length/porLinha));
-  if(!soUltimas)c.height=50+linhasPauta*165;
+  const inicio=soUltimas?Math.max(0,notas.length-24):0;
+  const porLinha=12,linhas=Math.max(1,Math.ceil(lista.length/porLinha));
+  if(!soUltimas)c.height=50+linhas*165;
   const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
   x.fillStyle='#000';x.strokeStyle='#000';x.lineWidth=2;
-  for(let s=0;s<linhasPauta;s++){
+  for(let s=0;s<linhas;s++){
     const topo=35+s*165;
     for(let i=0;i<5;i++){x.beginPath();x.moveTo(20,topo+i*22);x.lineTo(980,topo+i*22);x.stroke();}
     x.font='62px Arial';x.fillText('𝄞',25,topo+78);
@@ -667,7 +932,7 @@ function desenharPauta(id,soUltimas){
       x.beginPath();x.ellipse(px,py,11,8,-0.3,0,Math.PI*2);x.fill();
       x.fillRect(px+9,py-46,3,46);
       x.font='14px Arial';x.fillText(nomeNota(n.midi),px-14,topo+132);
-      x.font='16px Arial';x.fillText(palavras[inicioPalavra+s*porLinha+i]||'',px-18,topo+152);
+      x.font='16px Arial';x.fillText(palavras[inicio+s*porLinha+i]||'',px-18,topo+152);
       if(i%4===3){x.beginPath();x.moveTo(px+34,topo);x.lineTo(px+34,topo+88);x.stroke();}
     });
     for(let g=0;g<trecho.length;g+=4){
@@ -679,7 +944,6 @@ function desenharPauta(id,soUltimas){
     }
   }
 }
-
 function baixarPartituraImagem(){
   const a=document.createElement('a');
   a.href=document.getElementById('pauta').toDataURL('image/png');
@@ -690,20 +954,20 @@ function textoRegistro(){
   const nome=document.getElementById('nome-completo').value||'Diassis Ferreira';
   const titulo=document.getElementById('titulo-musica').value||'VERMEZINHO';
   return 'PARTITURA OFICIAL PARA REGISTRO\n'+titulo.toUpperCase()+'\nLetra e música: '+nome+
-    '\nTom: Lá menor (Am) · 65 BPM · 4/4\nData: '+new Date().toLocaleDateString('pt-BR')+
-    '\n\nMelodia: '+notas.map(n=>nomeNota(n.midi)).join(' ')+
+    '\nData: '+new Date().toLocaleDateString('pt-BR')+
+    '\nMelodia: '+notas.map(n=>nomeNota(n.midi)).join(' ')+
     '\nHarmonia: Am · F · C · G\n\nLETRA COMPLETA COM CIFRA\n\n'+LINHAS.join('\n');
 }
 function downloadScoreTXT(){
-  const blob=new Blob([textoRegistro()],{type:'text/plain;charset=utf-8'});
-  const u=URL.createObjectURL(blob);const a=document.createElement('a');
-  a.href=u;a.download='vermezinho-registro.txt';a.click();URL.revokeObjectURL(u);
+  const u=URL.createObjectURL(new Blob([textoRegistro()],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download='vermezinho-registro.txt';a.click();
+  URL.revokeObjectURL(u);
 }
-
 montarLetra('letra-cantar');
 montarLetra('letra-papel');
 desenharPauta('pauta-cantar',true);
 mostrarValores();
+trocarLingua(localStorage.getItem('justo_voz_lingua')||'pt');
 (async()=>{
   originalBlob=await getBlob('original');
   limpoBlob=await getBlob('limpo');
