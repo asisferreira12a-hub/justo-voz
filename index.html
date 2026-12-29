@@ -6,7 +6,7 @@
 <title>Justo Voz</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:14px}.btn{padding:10px 14px;border-radius:12px;font-weight:700}.inp{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px}.tab{padding:9px 12px;border-radius:999px;background:#e2e8f0;font-weight:700}.tab.on{background:#7c3aed;color:#fff}</style>
-<script>window.onerror=function(m,u,l){alert("ERRO linha "+l+": "+m)};
+<script>window.onerrorx=function(m,u,l){alert("ERRO linha "+l+": "+m)};
 function aba(id,btn){["estudio","mandamentos","partitura","musicas"].forEach(function(x){document.getElementById(x).style.display=x===id?"block":"none"});document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on")});btn.classList.add("on");if(id==="musicas"&&window.listar)listar()}</script>
 </head>
 <body class="bg-violet-50 p-4 max-w-3xl mx-auto">
@@ -138,4 +138,118 @@ RITMOS[sel.value].nome:"Nenhuma nota ainda.";
 document.getElementById("notas-txt").textContent=
 notas.map(nomeNota).join(" · ");
 desenharPauta()}
+</script>
+<script>
+function desenharPauta(){
+var p=document.getElementById("pauta");
+if(!notas.length){
+p.innerHTML="<p class='text-slate-500'>"+
+"Cante ou carregue a demo.</p>";return}
+var s="<svg width='"+
+Math.max(320,notas.length*36+40)+
+"' height='120'>";
+for(var l=0;l<5;l++)
+s+="<line x1='0' x2='9999' y1='"+
+(30+l*12)+"' y2='"+(30+l*12)+
+"' stroke='#94a3b8'/>";
+p.innerHTML=s+bolinhas()+"</svg>"}
+</script><script>
+document.getElementById("btn-gerar").onclick=
+function(){
+var t=document.getElementById("letra").value||"a";
+var base=60+parseInt(
+document.getElementById("tom").value||0);
+var esc=[0,2,4,7,9,12,9,7];
+notas=[];
+for(var i=0;i<t.length;i++){
+if(t[i]==" "||t[i]=="\n")continue;
+notas.push(base+esc[t.charCodeAt(i)%8])}
+atualizar()};
+</script><script>
+var AC=null,tocando=false;
+document.getElementById("btn-play").onclick=
+function(){
+if(!notas.length){alert("Gera a melodia primeiro");return}
+AC=AC||new(window.AudioContext||
+window.webkitAudioContext)();
+var bpm=RITMOS[sel.value].bpm;
+var passo=60/bpm/2;
+notas.forEach(function(m,i){
+var o=AC.createOscillator(),g=AC.createGain();
+o.frequency.value=440*Math.pow(2,(m-69)/12);
+g.gain.value=.18;
+o.connect(g);g.connect(AC.destination);
+var t=AC.currentTime+i*passo;
+o.start(t);o.stop(t+passo*.9)})};
+</script><script>
+document.querySelectorAll("#teclado button")
+.forEach(function(b){
+b.onclick=function(){
+notas.push(parseInt(b.dataset.midi));
+atualizar()}});
+document.getElementById("btn-limpar").onclick=
+function(){notas=[];atualizar()};
+document.getElementById("btn-exemplo").onclick=
+function(){
+document.getElementById("titulo").value=
+"Exemplo";
+document.getElementById("letra").value=
+"Amar a Deus sobre todas as coisas";
+document.getElementById("btn-gerar").click()};
+</script><script>
+function listarSalvas(){
+var ul=document.getElementById("lista-salvas");
+var arr=JSON.parse(localStorage.getItem(
+"musicas")||"[]");
+ul.innerHTML=arr.length?"":"<li>Nenhuma ainda</li>";
+arr.forEach(function(s,i){
+var li=document.createElement("li");
+li.textContent=s.titulo+" ("+s.notas.length+")";
+li.onclick=function(){notas=s.notas;
+document.getElementById("titulo").value=s.titulo;
+document.getElementById("letra").value=s.letra;
+atualizar()};
+ul.appendChild(li)})}
+document.getElementById("btn-salvar").onclick=
+function(){
+var arr=JSON.parse(localStorage.getItem(
+"musicas")||"[]");
+arr.push({titulo:document.getElementById(
+"titulo").value||"Sem título",
+letra:document.getElementById("letra").value,
+notas:notas});
+localStorage.setItem("musicas",
+JSON.stringify(arr));listarSalvas();
+alert("Salvo!")};
+listarSalvas();
+</script><script>
+document.getElementById("btn-baixar").onclick=
+function(){
+var txt=(document.getElementById("titulo")
+.value||"musica")+"\n"+
+document.getElementById("letra").value+
+"\nNotas: "+notas.map(nomeNota).join(" ");
+var a=document.createElement("a");
+a.href=URL.createObjectURL(
+new Blob([txt],{type:"text/plain"}));
+a.download="musica.txt";a.click()};
+document.getElementById("btn-importar").onclick=
+function(){document.getElementById(
+"arquivo").click()};
+document.getElementById("arquivo").onchange=
+function(e){var f=e.target.files[0];
+if(!f)return;f.text().then(function(t){
+document.getElementById("letra").value=t})};
+</script><script>
+document.getElementById("btn-voz").onclick=
+function(){
+var R=window.SpeechRecognition||
+window.webkitSpeechRecognition;
+if(!R){alert("Voz não suportada aqui");return}
+var r=new R();r.lang="pt-BR";
+r.onresult=function(e){
+document.getElementById("letra").value+=
+" "+e.results[0][0].transcript};
+r.start()};
+atualizar();
 </script>
